@@ -1,0 +1,2850 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#1a0f14">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    
+    <title>DaDevs 0.2</title>
+    <style>
+        :root {
+            /* Crimson Ember Theme */
+            --bg-1: #1a0f14; 
+            --bg-2: #2d161d;
+            --primary: #9f1239; 
+            --secondary: #f59e0b; 
+            --accent: #f43f5e; 
+            --text: #fff1f2;
+            --text-muted: #fda4af;
+            --card-bg: rgba(0,0,0,0.3);
+            --glass-bg: rgba(255,255,255,0.03);
+            --glass-border: rgba(255,255,255,0.08);
+            --nav-bg: rgba(26, 15, 20, 0.9);
+            
+            /* Legacy Fallback Colors */
+            --c-team: #94a3b8;
+        }
+
+        /* Light Theme Override */
+        body.light-theme {
+            --bg-1: #fff7ed; --bg-2: #ffe4e6;
+            --text: #4c0519;
+            --text-muted: #881337;
+            --card-bg: rgba(255,255,255,0.8);
+            --glass-bg: rgba(255,255,255,0.9);
+            --glass-border: rgba(159, 18, 57, 0.2);
+            --nav-bg: rgba(255, 247, 237, 0.9);
+        }
+        body.light-theme .neon { text-shadow: none; color: var(--primary); font-weight: 800; }
+        body.light-theme input, body.light-theme select, body.light-theme textarea { background: rgba(255,255,255,0.9); color: #000; border: 1px solid #fda4af; }
+        body.light-theme .timeline-table td { border-color: rgba(0,0,0,0.05); }
+        body.light-theme .unique-member-card { background: linear-gradient(145deg, rgba(255,255,255,1) 0%, rgba(255,228,230,1) 100%); box-shadow: 0 4px 15px rgba(0,0,0,0.05); }
+        body.light-theme .chat-messages { background: #fff; border-radius: 8px; }
+        body.light-theme .comment-box { background: #fff1f2; border-color: #fda4af; color: #000; }
+        body.light-theme .comment-box .comment-body { color: #333; }
+        body.light-theme .card, body.light-theme .admin-panel { background: rgba(255,255,255,0.8); }
+
+        body {
+            margin: 0; font-family: 'Inter', system-ui, sans-serif;
+            background: linear-gradient(135deg, var(--bg-1), var(--bg-2));
+            color: var(--text); overflow: hidden; height: 100dvh; width: 100vw;
+            display: flex; justify-content: center; align-items: center;
+            transition: background 0.3s, color 0.3s;
+        }
+        
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: rgba(255, 255, 255, 0.05); border-radius: 3px; }
+        ::-webkit-scrollbar-thumb { background: var(--secondary); border-radius: 3px; opacity: 0.5;}
+        ::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+
+        .glass {
+            background: var(--glass-bg); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border); border-radius: 12px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+        }
+        .neon { color: var(--secondary); text-shadow: 0 0 8px var(--secondary); }
+        .accent { color: var(--accent); }
+        
+        .dadevs-logo { width: 40px; height: 40px; flex-shrink: 0; transition: transform 0.3s ease; }
+        .dadevs-logo:hover { transform: scale(1.05) rotate(5deg); }
+        
+        /* Auto-Update Overlay */
+        #updateOverlay {
+            position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+            background: var(--bg-1); backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(15px);
+            z-index: 99999; display: none; flex-direction: column; justify-content: center; align-items: center;
+            text-align: center; color: var(--text);
+        }
+        @keyframes pulseLogo { 0% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.1); opacity: 0.7; } 100% { transform: scale(1); opacity: 1; } }
+        #updateOverlay .dadevs-logo { animation: pulseLogo 1.5s infinite ease-in-out; width: 80px; height: 80px; margin-bottom: 20px; }
+
+        /* Global Progress Loader Overlay */
+        #globalLoader {
+            position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+            background: rgba(0,0,0,0.8); backdrop-filter: blur(5px);
+            z-index: 999999; display: none; flex-direction: column; justify-content: center; align-items: center;
+        }
+        .loader-spinner {
+            width: 45px; height: 45px;
+            border: 4px solid rgba(255,255,255,0.1);
+            border-top-color: var(--secondary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+
+        /* Auth Screen */
+        #authScreen { padding: 30px; text-align: center; width: 320px; max-width: 90%; z-index: 10; transition: opacity 0.5s; display: none; }
+        .auth-tabs { display: flex; margin-bottom: 15px; border-bottom: 1px solid var(--glass-border); }
+        .auth-tab { flex: 1; padding: 10px; cursor: pointer; color: var(--text-muted); transition: 0.3s; font-weight: bold; font-size: 13px; border-bottom: 2px solid transparent; }
+        .auth-tab.active { color: var(--secondary); border-bottom-color: var(--secondary); text-shadow: 0 0 8px var(--secondary); }
+
+        input, select, textarea {
+            width: 100%; padding: 10px; margin: 6px 0; background: var(--card-bg);
+            border: 1px solid var(--glass-border); color: var(--text);
+            border-radius: 6px; box-sizing: border-box; outline: none; font-family: inherit; font-size: 13px; transition: border-color 0.3s;
+        }
+        input:disabled, textarea:disabled { background: rgba(0,0,0,0.5); color: var(--text-muted); cursor: not-allowed; border-color: rgba(255,255,255,0.05); }
+        input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(1); cursor: pointer; }
+        body.light-theme input[type="date"]::-webkit-calendar-picker-indicator { filter: none; }
+        input:focus:not(:disabled), select:focus, textarea:focus { border-color: var(--secondary); box-shadow: 0 0 8px var(--secondary); }
+        
+        button {
+            width: 100%; padding: 10px; background: var(--accent); color: #fff;
+            border: none; border-radius: 6px; cursor: pointer; font-weight: bold; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            margin-top: 5px; font-size: 13px;
+        }
+        button:hover { background: var(--secondary); transform: translateY(-2px); box-shadow: 0 4px 15px var(--secondary); }
+        button:active { transform: translateY(0); }
+        button.danger { background: rgba(225, 29, 72, 0.15); border: 1px solid #e11d48; color: #e11d48; }
+        button.danger:hover { background: #e11d48; color: #fff; box-shadow: 0 4px 15px rgba(225, 29, 72, 0.4); }
+        button.success { background: rgba(16, 185, 129, 0.15); border: 1px solid #10b981; color: #10b981; }
+        button.success:hover { background: #10b981; color: #fff; box-shadow: 0 4px 15px rgba(16, 185, 129, 0.4); }
+        
+        /* App Layout */
+        #app { display: none; width: 100vw; height: 100dvh; flex-direction: column; position: relative; }
+        
+        /* Universal Floating Dock */
+        #bottomNav {
+            position: fixed; bottom: 15px; left: 50%; transform: translateX(-50%);
+            display: flex; gap: 4px; padding: 8px 15px; z-index: 1000;
+            background: var(--nav-bg); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+            border-radius: 40px; border: 1px solid var(--glass-border);
+            box-shadow: 0 10px 40px rgba(0,0,0,0.6); transition: background 0.3s;
+        }
+        .nav-item { 
+            display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; 
+            padding: 6px 12px; border-radius: 10px; cursor: pointer; transition: 0.2s; color: var(--text-muted);
+        }
+        .nav-item svg { width: 20px; height: 20px; flex-shrink: 0; transition: 0.2s; stroke: currentColor;}
+        .nav-text { font-size: 9px; font-weight: 600; transition: 0.2s; display: none; }
+        .nav-item:hover, .nav-item.active { background: rgba(255, 255, 255, 0.1); color: var(--secondary); transform: translateY(-3px); }
+        .nav-item:hover svg, .nav-item.active svg { transform: scale(1.1); filter: drop-shadow(0 0 5px var(--secondary)); }
+        .nav-item:hover .nav-text, .nav-item.active .nav-text { display: block; }
+
+        /* Main Content */
+        #main { flex: 1; padding: 15px; padding-bottom: 90px; overflow-y: auto; overflow-x: hidden; display: flex; flex-direction: column; transition: 0.3s; min-width: 0; box-sizing: border-box; word-wrap: break-word; }
+        
+        .header-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; width: 100%; border-bottom: 1px solid var(--glass-border); padding-bottom: 10px; position: sticky; top:0; background: linear-gradient(180deg, var(--bg-1) 70%, transparent); z-index:50;}
+        .header-actions { display: flex; align-items: center; gap: 8px; }
+        
+        /* Sleek Headers */
+        .header-btn { background: transparent !important; border: none !important; box-shadow: none !important; cursor: pointer; display: flex; align-items: center; gap: 6px; font-size: 12px; transition: 0.3s; margin:0; font-weight: bold; color: var(--text);}
+        #topProfileBtn { padding: 0; background: transparent !important; border: none !important; margin-left: 5px; outline: none; cursor: pointer;}
+        #topProfileBtn:hover { transform: scale(1.08); filter: drop-shadow(0 0 8px var(--secondary)); }
+
+        .notif-bell { position: relative; cursor: pointer; display: flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 50%; background: transparent !important; border: none !important; box-shadow: none !important; overflow: visible; transition: 0.2s; color: var(--text); }
+        .notif-bell svg { transition: 0.3s; width: 18px; height: 18px;}
+        .notif-bell:hover svg { filter: drop-shadow(0 0 8px var(--secondary)); color: var(--secondary); transform: scale(1.1); }
+        .notif-dot { position: absolute; top: 2px; right: 2px; transform: translate(25%, -25%); background: #e11d48; width: 8px; height: 8px; border-radius: 50%; box-shadow: 0 0 5px #e11d48; display: none; z-index: 5;}
+        .notif-dropdown { position: absolute; top: 40px; right: 0; width: 280px; background: var(--bg-2); border: 1px solid var(--glass-border); border-radius: 10px; padding: 12px; z-index: 2500; display: none; box-shadow: 0 10px 30px rgba(0,0,0,0.8); max-height: 350px; overflow-y:auto;}
+        
+        /* Universal Chat Panel */
+        #chatPanel {
+            position: fixed; right: -350px; top: 0; width: 320px; max-width: 100vw; height: 100vh;
+            background: var(--bg-1); border-left: 1px solid var(--glass-border);
+            z-index: 2000; transition: right 0.3s cubic-bezier(0.4, 0, 0.2, 1); display:flex; flex-direction:column;
+            box-shadow: -5px 0 25px rgba(0,0,0,0.7);
+        }
+        #chatPanel.open { right: 0; }
+        .chat-header { padding: 15px; border-bottom: 1px solid var(--glass-border); display:flex; justify-content:space-between; align-items:center; background: var(--card-bg);}
+        .chat-messages { flex: 1; padding: 15px; overflow-y: auto; display:flex; flex-direction:column; gap: 8px; scroll-behavior: smooth;}
+        .chat-input-area { padding: 12px; border-top: 1px solid var(--glass-border); background: var(--bg-2); }
+        .mention { color: var(--secondary); font-weight: bold; background: rgba(245, 158, 11, 0.1); padding: 0 4px; border-radius: 4px; }
+
+        /* Compact Cards & Grids */
+        .card { padding: 15px; margin-bottom: 15px; transition: transform 0.3s; word-break: break-word; }
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        .grid-3 { display: grid; grid-template-columns: 2fr 1fr; gap: 15px; } 
+        .grid-auto { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; } 
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 12px; }
+        .funds-contributions-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 150px)); justify-content: center; gap: 12px; }
+
+        .contact-link { display: flex; justify-content: center; align-items: center; width: 30px; height: 30px; border-radius: 50%; background: rgba(255,255,255,0.05); border: 1px solid var(--glass-border); color: var(--text); text-decoration: none; font-size: 13px; transition: 0.3s; }
+        .contact-link:hover { background: var(--secondary); color: #000; transform: translateY(-4px); border-color: var(--secondary); box-shadow: 0 4px 12px rgba(245, 158, 11, 0.4); }
+        
+        .avatar-container { position: relative; display: inline-flex; justify-content: center; align-items: center; flex-shrink: 0; }
+        .native-avatar { border-radius: 50%; display: flex; justify-content: center; align-items: center; overflow: hidden; border: 3px solid var(--glass-border); color: #fff; box-shadow: 0 4px 15px rgba(0,0,0,0.5); flex-shrink: 0; }
+        .native-avatar svg { fill: currentColor; }
+        .avatar-img { border-radius: 50%; object-fit: cover; border: 3px solid var(--glass-border); box-shadow: 0 4px 15px rgba(0,0,0,0.5); flex-shrink: 0; width: 100%; height: 100%; }
+        .avatar-sticker { position: absolute; bottom: -4px; right: -4px; font-size: 16px; background: var(--bg-1); border-radius: 50%; width: 22px; height: 22px; display: flex; justify-content: center; align-items: center; border: 2px solid var(--glass-border); box-shadow: 0 2px 5px rgba(0,0,0,0.5); z-index: 2; }
+        
+        .avatar-mini-wrapper { position: relative; width: 24px; height: 24px; flex-shrink: 0; display: inline-block; }
+        .avatar-mini { width: 100% !important; height: 100% !important; border-radius: 50%; object-fit: cover; border: 1px solid rgba(255,255,255,0.2); background: rgba(0,0,0,0.5); flex-shrink: 0; display: inline-flex; justify-content: center; align-items: center; margin: 0; padding: 0;}
+        .avatar-sticker-mini { position: absolute; bottom: -3px; right: -3px; font-size: 9px; background: var(--bg-1); border-radius: 50%; width: 12px; height: 12px; display: flex; justify-content: center; align-items: center; border: 1px solid var(--glass-border); z-index: 2; }
+
+        .unique-member-card {
+            border: 1px solid var(--glass-border); border-radius: 12px; 
+            background: linear-gradient(145deg, rgba(255,255,255,0.05) 0%, var(--card-bg) 100%);
+            position: relative; overflow: visible; margin-top: 25px; text-align: center;
+            transition: transform 0.3s ease, box-shadow 0.3s ease; display:flex; flex-direction:column;
+        }
+        .unique-member-card:hover { transform: translateY(-4px); box-shadow: 0 8px 20px rgba(0,0,0,0.4); border-color: var(--secondary); }
+
+        .kanban-board { display: flex; gap: 15px; min-height: 350px; overflow-x: auto; padding-bottom: 15px; scroll-snap-type: x mandatory;}
+        .kanban-col { flex: 1; min-width: 260px; display: flex; flex-direction: column; background: var(--card-bg); border-radius: 10px; padding: 12px; border: 1px solid var(--glass-border); scroll-snap-align: center;}
+        .task-card { background: var(--glass-bg); padding: 12px; border-radius: 6px; margin-bottom: 8px; border: 1px solid var(--glass-border); transition: 0.2s; cursor: grab; position: relative;}
+        .task-card:hover { border-color: var(--secondary); transform: translateY(-2px); box-shadow: 0 4px 10px rgba(0,0,0,0.2); }
+        .delete-btn { position: absolute; top: 8px; right: 8px; background: none; border: none; color: #e11d48; cursor: pointer; padding: 0; width: auto; font-size: 11px; transition: transform 0.2s;}
+        .delete-btn:hover { transform: scale(1.2); background: none; box-shadow: none; color: #ff0000; }
+        
+        .admin-panel { padding: 15px; margin-bottom: 15px; border-left: 4px solid var(--accent); background: var(--card-bg); }
+        .admin-panel .flex-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+        
+        /* Timeline Table Adaptive CSS */
+        .phase-header { background: var(--card-bg); padding: 10px 12px; border-radius: 8px; font-weight: bold; color: var(--text); cursor: pointer; display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; border-left: 4px solid var(--secondary); transition: 0.2s; font-size: 13px; }
+        .phase-header:hover { transform: translateX(2px); background: rgba(245, 158, 11, 0.1); }
+        .timeline-table { width: 100%; border-collapse: collapse; min-width: 750px; } /* Enforce minimum width so it scrolls cleanly on mobile */
+        .timeline-table th { text-align: left; padding: 8px 10px; font-size: 10px; color: var(--text-muted); text-transform: uppercase; border-bottom: 1px solid var(--glass-border); white-space: nowrap; }
+        .timeline-table td { padding: 8px 10px; border-bottom: 1px solid rgba(255,255,255,0.05); font-size: 12px; vertical-align: middle; white-space: nowrap; }
+        .timeline-table td.wrap-text { white-space: normal; min-width: 150px; line-height: 1.4; } /* Allow only the title to wrap */
+        .gantt-track { background: var(--card-bg); height: 18px; border-radius: 9px; position: relative; overflow: hidden; border: 1px solid var(--glass-border); width: 100%; min-width: 150px; }
+        .gantt-bar { position: absolute; height: 100%; border-radius: 9px; display: flex; align-items: center; font-size: 9px; font-weight: bold; color: #fff; box-sizing: border-box; overflow: hidden; transition: 0.3s; }
+        
+        /* Gallery UI */
+        .gallery-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; }
+        .gallery-item { position: relative; border-radius: 10px; overflow: hidden; border: 1px solid var(--glass-border); aspect-ratio: 1 / 1; transition: 0.3s; background: var(--card-bg); cursor: pointer;}
+        .gallery-item img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.4s ease; }
+        .gallery-item:hover img { transform: scale(1.08); }
+        .gallery-caption { position: absolute; bottom: 0; left: 0; right: 0; background: linear-gradient(to top, rgba(0,0,0,0.9), transparent); padding: 12px 8px 8px 8px; font-size: 11px; transition: 0.3s; color: #fff;}
+        .folder-overlay { position: absolute; inset: 0; background: rgba(26, 15, 20, 0.75); display: flex; flex-direction: column; justify-content: center; align-items: center; color: #fff; transition: 0.3s; backdrop-filter: blur(2px);}
+        .gallery-item:hover .folder-overlay { background: rgba(26, 15, 20, 0.5); }
+        .feat-badge { position: absolute; top:5px; left:5px; background: #f59e0b; color: #000; font-size:9px; font-weight:bold; padding: 2px 5px; border-radius: 8px; z-index: 10; box-shadow: 0 2px 5px rgba(0,0,0,0.5);}
+
+        /* Custom Alert & Modal Logic (Smart UI) */
+        #customDialogOverlay { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.7); z-index: 1000000; display: none; justify-content: center; align-items: center; backdrop-filter: blur(5px); }
+        .dialog-content { background: var(--glass-bg); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border: 1px solid var(--glass-border); padding: 25px 20px; border-radius: 12px; width: 320px; max-width: 90vw; text-align: center; box-shadow: 0 15px 50px rgba(0,0,0,0.6); transform: scale(0.9); opacity: 0; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        .dialog-content.active { transform: scale(1); opacity: 1; }
+        .dialog-icon { font-size: 36px; margin-bottom: 12px; display: inline-block; }
+        .dialog-msg { margin-bottom: 20px; font-size: 14px; color: var(--text); line-height: 1.5; font-weight: 500;}
+        .dialog-btns { display: flex; gap: 8px; justify-content: center; }
+
+        /* Lightbox Image Viewer */
+        #lightboxModal { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.9); z-index: 100000; display: none; justify-content: center; align-items: center; flex-direction: column; backdrop-filter: blur(8px); }
+        #lightboxImg { max-width: 90vw; max-height: 80vh; border-radius: 8px; box-shadow: 0 10px 40px rgba(0,0,0,0.7); object-fit: contain; }
+        #lightboxCaption { margin-top: 15px; color: #fff; font-size: 15px; font-weight: bold; text-align: center; text-shadow: 0 2px 4px rgba(0,0,0,0.8); }
+        .close-lightbox { position: absolute; top: 20px; right: 20px; background: rgba(255,255,255,0.1); border: none; color: #fff; width: 36px; height: 36px; border-radius: 50%; cursor: pointer; display: flex; justify-content:center; align-items:center; font-weight: bold; font-size: 16px; transition: 0.2s;}
+        .close-lightbox:hover { background: #e11d48; transform: rotate(90deg); }
+        
+        .res-search { width: 100%; padding: 10px 12px; background: var(--card-bg); border: 1px solid var(--glass-border); color: var(--text); border-radius: 6px; margin-bottom: 12px; outline: none; transition: 0.3s;}
+        .res-search:focus { border-color: var(--secondary); box-shadow: 0 0 10px rgba(245, 158, 11, 0.2); }
+        .tag-chip { background: rgba(245, 158, 11, 0.1); color: var(--secondary); padding: 4px 10px; border-radius: 10px; font-size: 10px; font-weight: bold; cursor: pointer; border: 1px solid rgba(245, 158, 11, 0.3); transition: 0.2s; white-space: nowrap; user-select: none; }
+        .tag-chip:hover, .tag-chip.active { background: var(--secondary); color: #fff; transform: translateY(-2px); }
+        
+        .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; margin-top: 12px; }
+        .cal-header { font-weight: bold; color: var(--secondary); font-size: 11px; padding-bottom: 8px; }
+        .cal-day { background: var(--card-bg); padding: 8px; border-radius: 6px; border: 1px solid var(--glass-border); min-height: 45px; position: relative; display: flex; flex-direction: column; align-items: center; transition: 0.2s;}
+        .cal-day.active-day { cursor: pointer; }
+        .cal-day.active-day:hover:not(.empty) { background: rgba(255,255,255,0.1); transform: scale(1.05); border-color: var(--secondary);}
+        .cal-day.empty { background: transparent; border: none; }
+        .cal-day.today { border-color: var(--secondary); background: rgba(245, 158, 11, 0.15); }
+        .cal-event-dot { width: 6px; height: 6px; border-radius: 50%; margin-top: 4px; }
+        
+        .comment-box { background: var(--card-bg); border: 1px solid var(--glass-border); border-radius: 8px; padding: 10px; margin-bottom: 8px; transition: 0.2s;}
+        .comment-box:hover { border-color: rgba(255,255,255,0.2); }
+        .comment-header { display: flex; justify-content: space-between; margin-bottom: 4px; font-size: 11px; color: var(--text-muted); }
+        .comment-author { font-weight: bold; color: var(--secondary); }
+        .comment-body { font-size: 12px; word-break: break-word; color: var(--text); line-height: 1.4; }
+
+        /* User Modal Overlay */
+        #userModal { position: fixed; top:0; left:0; width:100vw; height:100vh; background: rgba(0,0,0,0.8); z-index: 10000; display: none; justify-content:center; align-items:center; padding: 15px; box-sizing: border-box; backdrop-filter: blur(5px);}
+        .modal-content { background: var(--bg-1); border: 1px solid var(--glass-border); border-radius: 10px; width: 100%; max-width: 450px; max-height: 90vh; overflow-y: auto; padding: 20px; position: relative; box-shadow: 0 10px 40px rgba(0,0,0,0.8);}
+        .close-modal { position: absolute; top: 12px; right: 12px; background: rgba(255,255,255,0.1); border: none; color: #fff; width: 28px; height: 28px; border-radius: 50%; cursor: pointer; display: flex; justify-content:center; align-items:center; font-weight: bold; transition: 0.2s;}
+        .close-modal:hover { background: #e11d48; transform: rotate(90deg); }
+
+        .collapsible-header { cursor: pointer; display: flex; justify-content: space-between; align-items: center; padding: 10px; background: rgba(255,255,255,0.05); border-radius: 8px; transition: 0.2s; user-select: none;}
+        .collapsible-header:hover { background: rgba(255,255,255,0.1); }
+
+        /* Mobile Adjustments (SMART RESPONSIVE) */
+        @media (max-width: 992px) { 
+            .grid-3 { grid-template-columns: 1fr; } 
+        }
+        
+        @media (max-width: 768px) {
+            /* General Shrinkage */
+            h2.neon { font-size: 18px !important; }
+            h3 { font-size: 14px !important; margin-top: 0 !important; }
+            
+            /* Grids auto-collapse more efficiently */
+            .grid-2, .grid-5, .grid-3 { grid-template-columns: 1fr; gap: 10px; }
+            .grid-auto { gap: 10px; }
+            
+            .admin-panel .flex-row { flex-direction: column; align-items: stretch; }
+            .admin-panel .flex-row > * { width: 100%; margin-bottom: 5px; flex: none !important; }
+            
+            /* Inputs: 16px is required to prevent iOS zoom, but we can reduce padding */
+            input, select, textarea { padding: 8px 10px; font-size: 16px !important; }
+            button { padding: 10px; font-size: 13px; }
+
+            /* Header Shrinkage */
+            .header-top { padding-bottom: 10px; margin-bottom: 10px; }
+            .header-btn { font-size: 11px; padding: 4px 6px; gap: 4px;}
+            .notif-bell { width: 28px; height: 28px; }
+            .notif-bell svg { width: 15px; height: 15px; }
+
+            /* Smart Bottom Navigation Dock - No Swipe Required */
+            #bottomNav {
+                width: 100%; bottom: 0; left: 0; transform: none; border-radius: 0;
+                padding: 4px 2px; justify-content: space-evenly; gap: 0;
+                border-top: 1px solid var(--glass-border); border-bottom: none; border-left: none; border-right: none;
+                overflow-x: visible; /* All items fit on screen */
+            }
+            .nav-item { padding: 4px 2px; flex: 1; min-width: 0; gap: 2px;}
+            .nav-item svg { width: 18px; height: 18px; margin: 0; }
+            .nav-item:hover, .nav-item.active { background: transparent; transform: scale(1.05); border-radius: 0; }
+            .nav-item:hover .nav-text { display: none !important; }
+            .nav-item.active::after { content:''; display:block; width: 4px; height:4px; border-radius:50%; background:var(--secondary); position:absolute; bottom:-4px; }
+            
+            /* Main Content Adjustments */
+            #main { padding: 10px; padding-bottom: 60px; overflow-x: hidden; } 
+            
+            /* Timeline adjustments - Ensure Horizontal Scroll, NEVER hide elements */
+            .timeline-wrapper { overflow-x: auto; width: 100%; -webkit-overflow-scrolling: touch; padding-bottom: 10px; margin-bottom: 10px; }
+            .timeline-table { min-width: 700px; } /* Forces scroll on small screens */
+            .timeline-table th, .timeline-table td { padding: 6px 5px; font-size: 10px; }
+            .gantt-track { min-width: 120px; }
+            
+            .kanban-board { flex-direction: row; min-height: auto; scroll-snap-type: x mandatory; padding-bottom: 10px;}
+            .kanban-col { min-width: 80vw; scroll-snap-align: center; margin-right: 10px; padding: 10px; }
+            .task-card { padding: 10px; }
+            
+            /* Calendar & Gallery Adjustments */
+            .cal-day { min-height: 35px; padding: 4px; }
+            .cal-header { font-size: 9px; padding-bottom: 4px; }
+            .gallery-grid { grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 8px; }
+
+            /* Profile specific */
+            .profile-controls { justify-content: center; width: 100%; margin-top: 10px; }
+            .profile-controls button { flex: 1; text-align: center; justify-content: center; }
+            
+            .unique-member-card { margin-top: 20px; }
+            .unique-member-card .avatar-img, .unique-member-card .native-avatar { width: 50px; height: 50px; }
+            .unique-member-card > div:nth-child(2) { height: 30px; }
+            .unique-member-card > div:nth-child(4) { padding: 35px 10px 10px 10px; }
+
+            /* Chat Panel */
+            #chatPanel { width: 100vw; right: -100vw; border-left:none;}
+            #notifDropdown { width: 280px; right: -10px; max-width: 90vw; top: 40px;}
+        }
+    </style>
+</head>
+<body>
+
+    <div id="globalLoader">
+        <div class="loader-spinner"></div>
+        <div id="loaderText" style="margin-top:15px; font-weight:bold; color:var(--secondary);">Processing...</div>
+        <div style="width:200px; height:6px; background:rgba(255,255,255,0.2); border-radius:3px; margin-top:10px; overflow:hidden;">
+            <div id="loaderProgress" style="width:0%; height:100%; background:var(--secondary); transition:width 0.3s ease;"></div>
+        </div>
+    </div>
+
+    <div id="customDialogOverlay">
+        <div class="dialog-content" id="customDialogContent">
+            <div class="dialog-icon" id="customDialogIcon">⚠️</div>
+            <div class="dialog-msg" id="customDialogMsg"></div>
+            <div class="dialog-btns" id="customDialogBtns">
+                </div>
+        </div>
+    </div>
+
+    <div id="updateOverlay">
+        <svg class="dadevs-logo" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+                <linearGradient id="neonGradUpdate" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#f59e0b" />
+                    <stop offset="100%" stop-color="#f43f5e" />
+                </linearGradient>
+            </defs>
+            <path d="M100 15L175 58V142L100 185L25 142V58L100 15Z" stroke="url(#neonGradUpdate)" stroke-width="8"/>
+            <path d="M100 40V160" stroke="#FFF" stroke-width="12" stroke-linecap="round"/>
+            <path d="M100 40C145 40 155 70 155 100C155 130 145 160 100 160" stroke="url(#neonGradUpdate)" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M70 100L45 75M70 100L45 125" stroke="#FFF" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <h2 class="neon" style="margin:0 0 10px 0; font-size: 24px;">Applying Update...</h2>
+        <p style="color:var(--text-muted); font-size: 14px; margin:0;">Please wait.</p>
+    </div>
+
+    <div id="authScreen" class="glass">
+        <div style="display:flex; justify-content:center; align-items:center; gap:10px; margin-bottom: 10px;">
+            <svg class="dadevs-logo" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                    <linearGradient id="neonGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#f59e0b" />
+                        <stop offset="100%" stop-color="#f43f5e" />
+                    </linearGradient>
+                    <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
+                        <feGaussianBlur stdDeviation="4" result="blur" />
+                        <feComposite in="SourceGraphic" in2="blur" operator="over" />
+                    </filter>
+                </defs>
+                <path d="M100 15L175 58V142L100 185L25 142V58L100 15Z" stroke="url(#neonGrad)" stroke-width="8" filter="url(#glow)"/>
+                <path d="M100 40V160" stroke="#FFF" stroke-width="12" stroke-linecap="round"/>
+                <path d="M100 40C145 40 155 70 155 100C155 130 145 160 100 160" stroke="url(#neonGrad)" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M70 100L45 75M70 100L45 125" stroke="#FFF" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+                <circle cx="45" cy="75" r="6" fill="#f59e0b"/>
+                <circle cx="45" cy="125" r="6" fill="#f43f5e"/>
+                <circle cx="100" cy="100" r="8" fill="#FFF" filter="url(#glow)"/>
+            </svg>
+            <h1 class="neon" style="margin:0;">DaDevs <span class="accent">0.2</span></h1>
+        </div>
+        <p style="color:var(--text-muted);font-size:0.9em;margin-bottom:20px; margin-top:5px;">Secure Workspace Access</p>
+        
+        <div class="auth-tabs">
+            <div class="auth-tab active" id="tabLogin" onclick="setAuthMode('login')">LOGIN</div>
+            <div class="auth-tab" id="tabRegister" onclick="setAuthMode('register')">REGISTER</div>
+        </div>
+
+        <div id="formLogin">
+            <input id="l_user" placeholder="Username">
+            <input id="l_pass" type="password" placeholder="Password">
+            <button onclick="processLogin()">INITIALIZE SESSION</button>
+            <p id="l_err" style="color:#e11d48;display:none;margin-top:15px;font-size:12px;">Authentication Failed</p>
+        </div>
+
+        <div id="formRegister" style="display:none;">
+            <input id="r_user" placeholder="Username / Full Name">
+            <input id="r_pass" type="password" placeholder="Password">
+            <select id="r_role" onchange="document.getElementById('r_secret').style.display = this.value === 'admin' ? 'block' : 'none'">
+                <option value="viewer">Member</option>
+                <option value="admin">Administrator</option>
+            </select>
+            <input id="r_secret" type="password" placeholder="Admin Confirmation Code" style="display:none; border-color: #e11d48;">
+            <button onclick="processRegister()">REGISTER ACCOUNT</button>
+            <p id="r_err" style="color:#e11d48;display:none;margin-top:15px;font-size:12px;"></p>
+            <p id="r_succ" style="color:#10b981;display:none;margin-top:15px;font-size:12px;">Registration Successful! You can login now.</p>
+        </div>
+        
+        <div style="margin-top: 25px; font-size: 11px; color: #fda4af; font-weight: 500; letter-spacing: 0.5px; text-transform: lowercase;">powered by brenduling</div>
+    </div>
+
+    <div id="app">
+        <div id="bottomNav">
+            </div>
+
+        <div id="main">
+            <div class="header-top" id="mainHeader">
+                <div style="display:flex; flex-direction:column; gap:2px;">
+                    <div style="display:flex; align-items:center; gap:10px;">
+                        <h2 id="viewTitle" class="neon" style="margin:0; font-size: 20px;">Workspace</h2>
+                    </div>
+                    <span style="font-size: 9px; color: var(--secondary); opacity: 0.8; letter-spacing: 0.5px; text-transform: lowercase;">powered by brenduling</span>
+                </div>
+                <div class="header-actions">
+                    <div id="syncStatus" style="font-size:10px; font-weight:bold; color:var(--text-muted); display:none;"></div>
+                    
+                    <div class="notif-bell" onclick="toggleChat()" title="Team Discussions">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>
+                        <span id="chatBadge" class="notif-dot"></span>
+                    </div>
+
+                    <div class="notif-bell" onclick="toggleNotifications()" title="Notifications">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
+                        <span id="notifBadge" class="notif-dot"></span>
+                        <div id="notifDropdown" class="notif-dropdown glass">
+                            <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--glass-border); padding-bottom:5px; margin-bottom: 10px;">
+                                <h4 style="margin:0;">Notifications</h4>
+                                <button class="danger" style="width:auto; padding:2px 8px; font-size:10px; margin:0;" onclick="clearNotifs()" id="clearNotifsBtn" style="display:none;">Clear</button>
+                            </div>
+                            <div id="notifList" style="font-size:12px; color:var(--text); max-height:250px; overflow-y:auto;">
+                                <p style="margin:0; text-align:center; color:var(--text-muted);">No new notifications</p>
+                            </div>
+                        </div>
+                    </div>
+                    <button class="header-btn" onclick="loadModule('Profile')" id="topProfileBtn" title="My Profile">
+                        <div id="topProfileContainer" style="width: 34px; height: 34px; border-radius: 50%; display: flex; justify-content: center; align-items: center; transition: 0.3s; box-shadow: 0 4px 10px rgba(0,0,0,0.3);">
+                            </div>
+                    </button>
+                </div>
+            </div>
+            
+            <div id="contentArea" style="flex:1; display: flex; flex-direction: column;"></div>
+        </div>
+
+        <div id="chatPanel" class="glass">
+            <div class="chat-header">
+                <h3 style="margin:0; color:var(--secondary);">Team Discussion</h3>
+                <div style="display:flex; gap:10px;">
+                    <button id="clearChatBtn" class="danger" style="width:auto; padding: 4px 8px; font-size:10px; margin:0; display:none;" onclick="clearChat()">Clear</button>
+                    <button class="icon-btn" onclick="toggleChat()" style="background:transparent; border:none; color:var(--text); cursor:pointer; font-size: 16px;">✖</button>
+                </div>
+            </div>
+            <div class="chat-messages" id="chatMessagesArea">
+                </div>
+            <div class="chat-input-area">
+                <textarea id="globalCommentTxt" placeholder="Type @username to mention..." style="height: 60px; margin:0 0 10px 0; font-size:13px;"></textarea>
+                <button onclick="postGlobalComment()" style="margin:0; padding:10px;">Send Message</button>
+            </div>
+        </div>
+
+    </div>
+
+    <div id="userModal" onclick="if(event.target === this) closeUserModal()">
+        <div class="modal-content glass" id="userModalContent"></div>
+    </div>
+
+    <div id="lightboxModal" onclick="if(event.target === this) closeLightbox()">
+        <button class="close-lightbox" onclick="closeLightbox()">✖</button>
+        <img id="lightboxImg" src="" alt="Gallery Image">
+        <div id="lightboxCaption"></div>
+    </div>
+
+<script>
+    // ==========================================
+    // UI CORE CONTROLLERS (MODALS & ALERTS)
+    // ==========================================
+    window.customAlert = function(message, icon = "⚠️", isHtml = false) {
+        const overlay = document.getElementById('customDialogOverlay');
+        const content = document.getElementById('customDialogContent');
+        
+        document.getElementById('customDialogIcon').innerText = icon;
+        document.getElementById('customDialogMsg').innerHTML = message;
+        document.getElementById('customDialogBtns').innerHTML = `<button class="success" onclick="closeCustomDialog()" style="width: auto; padding: 10px 30px; border-radius: 20px;">Got it</button>`;
+        
+        overlay.style.display = 'flex';
+        setTimeout(() => content.classList.add('active'), 10);
+    }
+
+    window.customConfirm = function(message, onConfirm, icon = "❓") {
+        const overlay = document.getElementById('customDialogOverlay');
+        const content = document.getElementById('customDialogContent');
+        
+        document.getElementById('customDialogIcon').innerText = icon;
+        document.getElementById('customDialogMsg').innerHTML = message;
+        
+        const btnHtml = `
+            <button id="cdBtnCancel" class="danger" style="width: auto; padding: 10px 25px; margin:0; border-radius: 20px;">Cancel</button>
+            <button id="cdBtnConfirm" class="success" style="width: auto; padding: 10px 25px; margin:0; border-radius: 20px;">Confirm</button>
+        `;
+        document.getElementById('customDialogBtns').innerHTML = btnHtml;
+        
+        document.getElementById('cdBtnCancel').onclick = closeCustomDialog;
+        document.getElementById('cdBtnConfirm').onclick = () => {
+            closeCustomDialog();
+            if(onConfirm) onConfirm();
+        };
+        
+        overlay.style.display = 'flex';
+        setTimeout(() => content.classList.add('active'), 10);
+    }
+
+    window.closeCustomDialog = function() {
+        const overlay = document.getElementById('customDialogOverlay');
+        const content = document.getElementById('customDialogContent');
+        content.classList.remove('active');
+        setTimeout(() => { overlay.style.display = 'none'; }, 300);
+    }
+
+    // Loader Controllers
+    window.showLoader = function(msg) {
+        document.getElementById('loaderText').innerText = msg || "Processing...";
+        document.getElementById('loaderProgress').style.width = '0%';
+        document.getElementById('globalLoader').style.display = 'flex';
+    };
+    window.updateLoader = function(perc) {
+        document.getElementById('loaderProgress').style.width = perc + '%';
+    };
+    window.hideLoader = function() {
+        document.getElementById('globalLoader').style.display = 'none';
+    };
+
+    // ==========================================
+    // AUTO-UPDATE SYSTEM
+    // ==========================================
+    const APP_VERSION = "v2_dadevs"; 
+
+    window.addEventListener('load', () => {
+        fetch(window.location.href, { cache: "no-store", headers: { 'Cache-Control': 'no-cache' } })
+            .then(res => res.text())
+            .then(liveHTML => {
+                if (!liveHTML.includes(`const APP_VERSION = "${APP_VERSION}";`)) {
+                    document.getElementById('updateOverlay').style.display = 'flex';
+                    setTimeout(() => window.location.reload(true), 1500);
+                }
+            })
+            .catch(err => console.log("User offline."));
+    });
+
+    // ==========================================
+    // CLOUD SYNC CONFIGURATION
+    // ==========================================
+    const ENABLE_CLOUD_SYNC = true; 
+    
+    // Connected to the new JSONBin you provided
+    const JSONBIN_BIN_ID = "69c4001dc3097a1dd55c1728"; 
+    const JSONBIN_MASTER_KEY = "$2a$10$Tro6Ud5UHq2VqKQnp8Kxo.1MFLWorIUvmpahlY7t9jqDPWr0Xg2em"; 
+    
+    const CLOUD_NAME = "dsdy1e1wl";
+    const UPLOAD_PRESET = "dadevs_preset";
+
+    const userSVG = `<svg viewBox="0 0 24 24" width="60%" height="60%" fill="currentColor" style="margin-top:15%; opacity:0.8;"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>`;
+    const userSVGMini = `<svg viewBox="0 0 24 24" width="70%" height="70%" fill="currentColor" style="margin-top:15%; opacity:0.9;"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>`;
+
+    window.downloadFile = function(dataUrl, name) {
+        const a = document.createElement('a');
+        a.href = dataUrl; a.download = name || 'downloaded_file';
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    }
+
+    const modules = ["Dashboard", "Timeline", "Sprint Board", "Calendar", "Funds", "Resources", "Gallery"];
+    
+    const navIcons = {
+        "Dashboard": `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>`,
+        "Timeline": `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>`,
+        "Sprint Board": `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><line x1="9" y1="3" x2="9" y2="21"></line><line x1="15" y1="3" x2="15" y2="21"></line></svg>`,
+        "Calendar": `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>`,
+        "Funds": `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"></line><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>`,
+        "Resources": `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>`,
+        "Gallery": `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>`
+    };
+
+    const defaultResTags = ["Sheets", "Planning", "Survey", "Docs"];
+
+    // GLOBAL MEMBER COLOR GENERATOR
+    function getMemberColor(id) {
+        if (!id) return 'var(--accent)';
+        const m = appDB.members ? appDB.members.find(x => x.id === id) : null;
+        if (m && m.accent) return m.accent; 
+        
+        let hash = 0;
+        for (let i = 0; i < id.length; i++) {
+            hash = id.charCodeAt(i) + ((hash << 5) - hash);
+        }
+        const hue = Math.abs(hash % 360);
+        return `hsl(${hue}, 70%, 50%)`;
+    }
+
+    let currentUser = null; 
+    let currentModule = "Dashboard"; 
+    let viewDate = new Date();
+    
+    let currentGalleryFolder = null; 
+    let editingTimelineId = null;
+    let resSearchTerm = '';
+    let resActiveTag = null;
+    let activeTimelinePhase = null; 
+    let isDraggingCard = false;
+
+    // ISOLATED DB Init for v2
+    const DB_KEY = 'dadevs_db_v2';
+    let appDB = { 
+        tasks: [], funds: [], calendar: [], timeline: [], resources: [], gallery: [], sprints: [], comments: [], members: [], notifications: []
+    };
+
+    function updateUserInDB() {
+        if(!currentUser) return;
+        let members = getDB('members');
+        let idx = members.findIndex(m => m.id === currentUser.id);
+        if(idx > -1) {
+            members[idx] = currentUser;
+            setDB('members', members);
+        }
+    }
+
+    async function initDB(manualSync = false) {
+        const statusEl = document.getElementById('syncStatus');
+        const setStatus = (msg) => { if(statusEl) { statusEl.style.display="block"; statusEl.innerText = msg; } };
+
+        if (ENABLE_CLOUD_SYNC && JSONBIN_BIN_ID && JSONBIN_MASTER_KEY) {
+            setStatus(manualSync ? "☁️ Manual Sync..." : "☁️ Syncing...");
+            try {
+                const res = await fetch(`https://api.jsonbin.io/v3/b/${JSONBIN_BIN_ID}/latest?t=${new Date().getTime()}`, { 
+                    method: 'GET', headers: { 'X-Master-Key': JSONBIN_MASTER_KEY, 'Cache-Control': 'no-cache', 'Pragma': 'no-cache' }, cache: 'no-store' 
+                });
+                const data = await res.json();
+                
+                if (data.record) {
+                    const cloudSize = (data.record.timeline?.length || 0) + (data.record.gallery?.length || 0) + (data.record.funds?.length || 0) + (data.record.comments?.length || 0) + (data.record.sprints?.length || 0);
+                    const localDataRaw = localStorage.getItem(DB_KEY);
+                    const local = localDataRaw ? JSON.parse(localDataRaw) : {};
+                    const localSize = (local.timeline?.length || 0) + (local.gallery?.length || 0) + (local.funds?.length || 0) + (local.comments?.length || 0) + (local.sprints?.length || 0);
+
+                    if (cloudSize === 0 && localSize > 0) {
+                        console.warn("Cloud payload empty! Shield activated. Forcing PUT to restore cloud data.");
+                        setStatus("⚠️ Restoring Cloud...");
+                        await saveDB(); 
+                    } else {
+                        appDB = { ...appDB, ...data.record };
+                    }
+                }
+                setStatus("🟢 Online");
+                if (manualSync) { loadModule(currentModule, true); renderUniversalComments(); customAlert("System Synced Successfully!", "✅"); }
+            } catch(e) { 
+                setStatus("🔴 Offline (Cache)"); 
+                const local = localStorage.getItem(DB_KEY); if (local) appDB = JSON.parse(local);
+            }
+        } else {
+            const local = localStorage.getItem(DB_KEY); if (local) appDB = JSON.parse(local);
+            setStatus("💾 Local Mode");
+        }
+
+        if(!appDB.comments) appDB.comments = [];
+        if(!appDB.sprints) appDB.sprints = [];
+        if(!appDB.members) appDB.members = [];
+        if(!appDB.notifications) appDB.notifications = [];
+
+        // FRESH USERS FOR NEW WORKSPACE
+        const defaultUsers = {
+            "Patsy": { pass: "novaadmin", role: "Admin", systemRole: "admin", status: "approved", sticker: "🦅" }
+        };
+
+        let dbUpdated = false;
+
+        appDB.members = appDB.members.map(m => {
+            if (!m.systemRole || m.systemRole === "undefined") {
+                m.systemRole = (m.role && m.role.toLowerCase().includes('admin')) ? 'admin' : 'viewer';
+                dbUpdated = true;
+            }
+            if (defaultUsers[m.id]) {
+                if(!m.pass || m.pass === "undefined" || m.pass === "null") { m.pass = defaultUsers[m.id].pass; dbUpdated = true; }
+                if(!m.role || m.role === "undefined" || m.role === "null") { m.role = defaultUsers[m.id].role; dbUpdated = true; }
+                if(!m.status || m.status === "undefined" || m.status === "null") { m.status = defaultUsers[m.id].status; dbUpdated = true; }
+            }
+            return m;
+        });
+
+        Object.keys(defaultUsers).forEach(key => {
+            if (!appDB.members.find(m => m.id === key)) {
+                appDB.members.push({
+                    id: key, fullName: key, ...defaultUsers[key],
+                    birthday: "", messenger: "", github: "", gmail: "", phone: "", avatar: ""
+                });
+                dbUpdated = true;
+            }
+        });
+
+        if (dbUpdated) {
+            localStorage.setItem(DB_KEY, JSON.stringify(appDB));
+            saveDB(); 
+        }
+
+        // Apply Custom Themes
+        if(currentUser) {
+            if(currentUser.accent) document.documentElement.style.setProperty('--accent', currentUser.accent);
+            if(currentUser.secondary) document.documentElement.style.setProperty('--secondary', currentUser.secondary);
+        }
+
+        updateNotifUI();
+    }
+
+    async function saveDB() {
+        if (ENABLE_CLOUD_SYNC && JSONBIN_BIN_ID && JSONBIN_MASTER_KEY) {
+            const syncEl = document.getElementById('syncStatus');
+            if(syncEl) { syncEl.style.display="block"; syncEl.innerText = "⏳ Saving..."; }
+            try {
+                const response = await fetch(`https://api.jsonbin.io/v3/b/${JSONBIN_BIN_ID}`, {
+                    method: 'PUT', headers: { 'Content-Type': 'application/json', 'X-Master-Key': JSONBIN_MASTER_KEY }, body: JSON.stringify(appDB)
+                });
+                if (!response.ok) throw new Error("JSONBin rejected the payload.");
+                if(syncEl) syncEl.innerText = "🟢 Saved to Cloud";
+            } catch(e) { 
+                if(syncEl) syncEl.innerText = "🔴 Save Failed"; 
+                console.error(e);
+            }
+        }
+        localStorage.setItem(DB_KEY, JSON.stringify(appDB));
+    }
+
+    const getDB = (table) => appDB[table] || [];
+    const setDB = (table, data) => { appDB[table] = data; saveDB(); };
+    const generateId = () => Math.floor(Math.random() * 1000000);
+    
+    const isAdmin = () => {
+        if (!currentUser) return false;
+        if (sessionStorage.getItem('viewAsViewer') === 'true') return false;
+        return currentUser.systemRole === 'admin' || currentUser.id.toLowerCase() === 'alex';
+    };
+    
+    const isApproved = () => currentUser && currentUser.status === 'approved';
+
+    function checkUnreadBadges() {
+        if (!currentUser) return;
+        const comments = getDB('comments');
+        const notifs = getDB('notifications');
+        
+        if (comments.length > 0 && comments[comments.length-1].id !== currentUser.lastSeenChatId) {
+            document.getElementById('chatBadge').style.display = 'block';
+        } else {
+            document.getElementById('chatBadge').style.display = 'none';
+        }
+        
+        if (notifs.length > 0 && notifs[0].id !== currentUser.lastSeenNotifId) {
+            document.getElementById('notifBadge').style.display = 'block';
+        } else {
+            document.getElementById('notifBadge').style.display = 'none';
+        }
+    }
+
+    let autoSyncTimer;
+    let lastDBHash = "";
+    function startAutoSync() {
+        if (ENABLE_CLOUD_SYNC) {
+            if(autoSyncTimer) clearInterval(autoSyncTimer);
+            autoSyncTimer = setInterval(async () => { 
+                await initDB(); 
+                
+                checkUnreadBadges(); 
+                
+                const currentHash = JSON.stringify(appDB);
+                if (currentHash !== lastDBHash) {
+                    lastDBHash = currentHash;
+                    
+                    const activeTag = document.activeElement ? document.activeElement.tagName : '';
+                    const isTyping = ['INPUT', 'TEXTAREA', 'SELECT'].includes(activeTag);
+                    const modalsOpen = 
+                        document.getElementById('lightboxModal').style.display === 'flex' ||
+                        document.getElementById('customDialogOverlay').style.display === 'flex' ||
+                        document.getElementById('globalLoader').style.display === 'flex' ||
+                        document.getElementById('userModal').style.display === 'flex';
+
+                    if (!isTyping && !isDraggingCard && !modalsOpen) {
+                        const mainEl = document.getElementById("main");
+                        const scrollPos = mainEl ? mainEl.scrollTop : 0;
+                        
+                        loadModule(currentModule, true); 
+                        renderUniversalComments();
+                        
+                        setTimeout(() => { if (mainEl) mainEl.scrollTop = scrollPos; }, 50);
+                    }
+                }
+            }, 6000);
+        }
+    }
+
+    // --- CHAT & NOTIFICATIONS ---
+    window.toggleChat = function() {
+        const panel = document.getElementById('chatPanel');
+        panel.classList.toggle('open');
+        if (panel.classList.contains('open')) {
+            const comments = getDB('comments');
+            if(comments.length > 0 && currentUser) {
+                currentUser.lastSeenChatId = comments[comments.length-1].id;
+                updateUserInDB();
+            }
+            document.getElementById('chatBadge').style.display = 'none';
+            renderUniversalComments();
+            document.getElementById("chatMessagesArea").scrollTop = document.getElementById("chatMessagesArea").scrollHeight;
+        }
+    }
+
+    function renderUniversalComments() {
+        if (!isApproved()) return;
+        const clist = document.getElementById("chatMessagesArea");
+        const comments = getDB('comments'); 
+        
+        if (comments.length === 0) {
+            clist.innerHTML = `<p style="font-size: 12px; color:var(--text-muted); text-align:center;">No discussions here yet.</p>`;
+        } else {
+            clist.innerHTML = comments.map(c => `
+                <div class="comment-box" style="padding:10px;">
+                    <div class="comment-header">
+                        <span class="comment-author">${c.author}</span>
+                        <span>${c.date} ${isAdmin() ? `<span style="color:#e11d48; cursor:pointer; margin-left:10px; font-weight:bold;" onclick="deleteComment(${c.id})">✖</span>` : ''}</span>
+                    </div>
+                    <div class="comment-body">${c.text}</div>
+                </div>
+            `).join('');
+        }
+    }
+
+    window.postGlobalComment = function() {
+        let txt = document.getElementById("globalCommentTxt").value.trim();
+        if (!txt) return;
+        
+        txt = txt.replace(/@(\w+)/g, '<span class="mention">@$1</span>');
+
+        const comments = getDB('comments');
+        const newChat = {
+            id: generateId(), text: txt, author: currentUser.fullName, 
+            date: new Date().toLocaleString()
+        };
+        comments.push(newChat);
+        setDB('comments', comments);
+        
+        currentUser.lastSeenChatId = newChat.id;
+        updateUserInDB();
+        
+        document.getElementById("globalCommentTxt").value = "";
+        
+        addNotification(`💬 New message from ${currentUser.fullName}`);
+        renderUniversalComments();
+        
+        setTimeout(() => {
+            const area = document.getElementById("chatMessagesArea");
+            area.scrollTop = area.scrollHeight;
+        }, 100);
+    };
+
+    window.deleteComment = function(id) {
+        if(!isAdmin()) return;
+        setDB('comments', getDB('comments').filter(c => c.id !== id));
+        renderUniversalComments();
+    };
+
+    window.clearChat = function() {
+        if(!isAdmin()) return;
+        customConfirm("Are you sure you want to clear ALL chat history?", () => {
+            setDB('comments', []);
+            renderUniversalComments();
+        });
+    }
+
+    function toggleNotifications() {
+        const dd = document.getElementById('notifDropdown');
+        dd.style.display = dd.style.display === 'block' ? 'none' : 'block';
+        if (dd.style.display === 'block') {
+            const notifs = getDB('notifications');
+            if(notifs.length > 0 && currentUser) {
+                currentUser.lastSeenNotifId = notifs[0].id;
+                updateUserInDB();
+            }
+            document.getElementById('notifBadge').style.display = 'none';
+        }
+        updateNotifUI();
+    }
+    
+    window.addNotification = function(msg) {
+        const notifs = getDB('notifications');
+        notifs.unshift({ id: generateId(), msg: msg, time: new Date().toLocaleTimeString() });
+        if(notifs.length > 50) notifs.pop(); // Keep last 50
+        setDB('notifications', notifs);
+        checkUnreadBadges();
+        updateNotifUI();
+    }
+
+    window.clearNotifs = function() {
+        if(!isAdmin()) return;
+        setDB('notifications', []);
+        updateNotifUI();
+    }
+
+    function updateNotifUI() {
+        const list = document.getElementById('notifList');
+        if(!list) return;
+        
+        const notifs = getDB('notifications');
+        let msgs = [...notifs];
+        
+        if (isAdmin()) {
+            const pendingCount = getDB('members').filter(m => m.status === 'pending').length;
+            if (pendingCount > 0) msgs.unshift({msg: `🔴 You have ${pendingCount} pending account requests.`, time: 'Now'});
+        }
+        
+        if (msgs.length === 0) {
+            list.innerHTML = `<p style="margin:0; text-align:center; color:var(--text-muted);">No new notifications</p>`;
+        } else {
+            list.innerHTML = msgs.map(m => `
+                <div style="padding:8px; border-bottom:1px solid var(--glass-border); line-height:1.4;">
+                    <div style="font-size:12px;">${m.msg}</div>
+                    <div style="font-size:9px; color:#888; margin-top:2px;">${m.time}</div>
+                </div>
+            `).join('');
+        }
+    }
+
+    // --- THEME ---
+    window.toggleTheme = function() {
+        const isLight = document.body.classList.toggle('light-theme');
+        if (currentUser) {
+            currentUser.theme = isLight ? 'light' : 'dark';
+            updateUserInDB();
+        }
+    }
+
+    window.toggleViewerMode = function() {
+        const isViewer = sessionStorage.getItem('viewAsViewer') === 'true';
+        sessionStorage.setItem('viewAsViewer', isViewer ? 'false' : 'true');
+        location.reload();
+    }
+
+    // --- AUTHENTICATION FLOW ---
+    window.setAuthMode = function(mode) {
+        document.getElementById('tabLogin').classList.toggle('active', mode === 'login');
+        document.getElementById('tabRegister').classList.toggle('active', mode === 'register');
+        document.getElementById('formLogin').style.display = mode === 'login' ? 'block' : 'none';
+        document.getElementById('formRegister').style.display = mode === 'register' ? 'block' : 'none';
+        document.getElementById('l_err').style.display = 'none';
+        document.getElementById('r_err').style.display = 'none';
+        document.getElementById('r_succ').style.display = 'none';
+    };
+
+    window.processLogin = async function() {
+        const u = document.getElementById("l_user").value.trim();
+        const p = document.getElementById("l_pass").value;
+        const members = getDB('members');
+        
+        // Root override
+        if (u.toLowerCase() === 'alex' && p === 'novaadmin') {
+            let m = members.find(x => x.id.toLowerCase() === 'alex');
+            if (m) {
+                m.pass = 'novaadmin'; m.role = 'Admin'; m.systemRole = 'admin'; m.status = 'approved';
+                setDB('members', members);
+            }
+            localStorage.setItem("session_user", "Alex");
+            await initApp();
+            return;
+        }
+        
+        const user = members.find(m => m.id.toLowerCase() === u.toLowerCase() && m.pass === p);
+        
+        if (user) {
+            if (user.status === 'removed') return customAlert("Your access to this workspace has been revoked.", "🚫");
+            localStorage.setItem("session_user", user.id);
+            await initApp();
+        } else {
+            document.getElementById("l_err").style.display = "block";
+        }
+    };
+
+    window.processRegister = function() {
+        const u = document.getElementById("r_user").value.trim();
+        const p = document.getElementById("r_pass").value;
+        const reqRole = document.getElementById("r_role").value;
+        const secret = document.getElementById("r_secret").value;
+        const err = document.getElementById("r_err");
+        
+        if (!u || !p) { err.innerText = "Username and password required."; err.style.display = "block"; return; }
+        
+        const members = getDB('members');
+        let existingUser = members.find(m => m.id.toLowerCase() === u.toLowerCase());
+        
+        if (existingUser) {
+            if (existingUser.pass && existingUser.pass !== "novaadmin" && existingUser.pass !== "undefined") {
+                err.innerText = "Username already registered."; err.style.display = "block"; return;
+            }
+            if (reqRole === 'admin' && secret !== "dadevs_admin_v2") {
+                err.innerText = "Invalid admin confirmation code."; err.style.display = "block"; return;
+            }
+            
+            existingUser.pass = p;
+            existingUser.role = reqRole === 'admin' ? 'Admin' : 'Member';
+            existingUser.systemRole = reqRole === 'admin' ? 'admin' : 'viewer';
+            
+            if(reqRole === 'admin' && secret === "dadevs_admin_v2") existingUser.status = 'approved';
+            else if(!existingUser.status || existingUser.status === 'undefined') existingUser.status = 'pending';
+            
+            setDB('members', members);
+        } else {
+            if (reqRole === 'admin' && secret !== "dadevs_admin_v2") {
+                err.innerText = "Invalid admin confirmation code."; err.style.display = "block"; return;
+            }
+            members.push({
+                id: u, fullName: u, pass: p, role: reqRole === 'admin' ? 'Admin' : 'Member', systemRole: reqRole === 'admin' ? 'admin' : 'viewer',
+                status: (reqRole === 'admin' && secret === "dadevs_admin_v2") ? 'approved' : 'pending',
+                birthday: "", messenger: "", github: "", gmail: "", phone: "", sticker: "👤", avatar: ""
+            });
+            setDB('members', members);
+        }
+        
+        document.getElementById("r_err").style.display = "none";
+        document.getElementById("r_succ").style.display = "block";
+        setTimeout(() => setAuthMode('login'), 2000);
+    };
+
+    window.logout = function() { 
+        customConfirm("Are you sure you want to log out of DaDevs Workspace?", () => {
+            localStorage.removeItem("session_user"); 
+            sessionStorage.removeItem('viewAsViewer'); 
+            location.reload(); 
+        });
+    }
+
+    async function initApp() {
+        await initDB(); 
+        const session = localStorage.getItem("session_user");
+        const members = getDB('members');
+        
+        if (session && members.find(m => m.id === session)) {
+            currentUser = members.find(m => m.id === session); 
+            
+            if (currentUser.status === 'removed') {
+                localStorage.removeItem("session_user");
+                customAlert("Your access to this workspace has been revoked.", "🚫");
+                return;
+            }
+
+            document.getElementById("authScreen").style.display = "none";
+            document.getElementById("app").style.display = "flex";
+            
+            if (currentUser.theme === 'light') document.body.classList.add('light-theme');
+            else document.body.classList.remove('light-theme');
+            
+            // Set Header Profile Container
+            const mColor = getMemberColor(currentUser.id);
+            const ppContainer = document.getElementById("topProfileContainer");
+            if(currentUser.avatar) {
+                ppContainer.innerHTML = `<img src="${currentUser.avatar}" style="width:100%; height:100%; object-fit:cover; border-radius:50%; border: 2px solid ${mColor};">`;
+            } else {
+                ppContainer.innerHTML = `<div class="native-avatar" style="width:100%; height:100%; background:${mColor}; border: 2px solid ${mColor}; margin:0;">${userSVG}</div>`;
+            }
+
+            if(isAdmin()) {
+                document.getElementById('clearNotifsBtn').style.display = "block";
+                document.getElementById('clearChatBtn').style.display = "block";
+            }
+            
+            checkUnreadBadges();
+            lastDBHash = JSON.stringify(appDB);
+            renderNav(); 
+            loadModule("Dashboard");
+            startAutoSync();
+        } else {
+            if(session) localStorage.removeItem("session_user");
+            document.getElementById("authScreen").style.display = "block"; 
+            document.getElementById("app").style.display = "none";
+            
+            const adminExists = members.some(m => m.systemRole === 'admin' && m.pass && m.pass !== "undefined");
+            if (!adminExists) {
+                setAuthMode('register');
+                document.getElementById('r_role').value = 'admin';
+                document.getElementById('r_secret').style.display = 'block';
+            } else {
+                setAuthMode('login');
+            }
+        }
+    }
+
+    function renderNav() {
+        const n = document.getElementById("bottomNav");
+        n.innerHTML = modules.map(m => `
+            <div class="nav-item ${m === currentModule ? 'active' : ''}" onclick="loadModule('${m}')" title="${m}">
+                ${navIcons[m]} <span class="nav-text">${m}</span>
+            </div>
+        `).join('');
+    }
+
+    let lastWidth = window.innerWidth;
+    window.addEventListener('resize', () => {
+        if(currentUser && window.innerWidth !== lastWidth) {
+            lastWidth = window.innerWidth;
+            renderNav(); 
+        }
+    });
+
+    window.loadModule = function(m, silent = false) {
+        currentModule = m; 
+        document.getElementById("viewTitle").innerText = m;
+        
+        if (m !== 'Gallery') currentGalleryFolder = null;
+        if (m !== 'Timeline') editingTimelineId = null;
+
+        if(!silent) renderNav();
+        
+        const c = document.getElementById("contentArea");
+
+        if (!isApproved()) {
+            renderPendingScreen(c);
+            return;
+        }
+
+        switch(m) {
+            case "Dashboard": renderDashboard(c); break;
+            case "Profile": renderProfile(c); break;
+            case "Timeline": renderTimeline(c); break;
+            case "Sprint Board": renderSprintBoard(c); break;
+            case "Calendar": renderCalendar(c); break;
+            case "Funds": renderFunds(c); break;
+            case "Resources": renderResources(c); break;
+            case "Gallery": renderGallery(c); break;
+        }
+    }
+
+    // --- MODULE: PENDING SCREEN ---
+    function renderPendingScreen(container) {
+        let html = `
+            <div class="glass card" style="text-align: center; border-color: #f59e0b; margin-top:20px;">
+                <h3 style="color:#f59e0b; margin-top:0;">Approval Pending</h3>
+                <p style="font-size: 14px; color:var(--text-muted);">Your account is waiting for administrator approval. You can update your profile info while you wait.</p>
+                <button class="danger" style="width: auto; margin-top:10px; padding: 6px 12px;" onclick="logout()">Logout</button>
+            </div>
+        `;
+        container.innerHTML = html;
+        
+        let formHtml = `
+            <div class="glass admin-panel" style="border-left-color: var(--secondary);">
+                <h4 style="margin-top:0; color:var(--secondary)">Update My Profile</h4>
+                <div class="flex-row">
+                    <input id="myFullName" placeholder="Full Name" value="${currentUser.fullName || ''}">
+                    <input id="mySticker" placeholder="Sticker/Emoji (e.g. 👑)" value="${currentUser.sticker || ''}">
+                    <div style="flex:1; display:flex; flex-direction:column;">
+                        <label style="font-size:10px; color:var(--text-muted); margin-bottom:2px;">Birthday</label>
+                        <input id="myBirthday" type="date" value="${currentUser.birthday || ''}" style="margin:0;">
+                    </div>
+                </div>
+                <div class="flex-row" style="margin-top:10px;">
+                    <input id="myMessenger" placeholder="Messenger URL" value="${currentUser.messenger || ''}">
+                    <input id="myGithub" placeholder="GitHub URL" value="${currentUser.github || ''}">
+                </div>
+                <div class="flex-row">
+                    <input id="myGmail" placeholder="Email Address" value="${currentUser.gmail || ''}">
+                    <input id="myPhone" placeholder="Contact Number" value="${currentUser.phone || ''}">
+                </div>
+                <button onclick="saveMyProfile()" style="margin-top:15px;">Save Profile</button>
+            </div>
+        `;
+        container.innerHTML += formHtml;
+    }
+
+    window.saveMyProfile = function() {
+        if (!currentUser) return;
+        currentUser.fullName = document.getElementById('myFullName').value;
+        currentUser.sticker = document.getElementById('mySticker').value;
+        currentUser.birthday = document.getElementById('myBirthday').value;
+        currentUser.messenger = document.getElementById('myMessenger').value;
+        currentUser.github = document.getElementById('myGithub').value;
+        currentUser.gmail = document.getElementById('myGmail').value;
+        currentUser.phone = document.getElementById('myPhone').value;
+        updateUserInDB();
+        customAlert("Profile Saved successfully", "✅");
+    }
+
+    // --- MODULE: PROFILE ---
+    function renderProfile(container) {
+        let html = '';
+
+        // Top Section: My Account
+        const myColor = getMemberColor(currentUser.id);
+        html += `<div class="glass card" style="border-top: 4px solid var(--accent);">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+                <div style="display:flex; align-items:center; gap: 15px;">
+                    <div class="avatar-container">
+                        ${currentUser.avatar 
+                            ? `<img src="${currentUser.avatar}" class="avatar-img" style="width:60px; height:60px; border-color:${myColor};">` 
+                            : `<div class="native-avatar" style="width:60px; height:60px; background:${myColor}; border-color:${myColor};">${userSVG}</div>`
+                        }
+                        ${currentUser.sticker ? `<div class="avatar-sticker" style="width:20px; height:20px; font-size:14px;">${currentUser.sticker}</div>` : ''}
+                    </div>
+                    <div>
+                        <h3 style="margin:0; color:${myColor};">${currentUser.fullName}</h3>
+                        <div style="font-size: 11px; color: var(--text); opacity: 0.7; font-weight:bold;">${currentUser.role.toUpperCase()}</div>
+                    </div>
+                </div>
+                
+                <div class="profile-controls" style="display:flex; gap:10px; flex-wrap:wrap;">
+                    ${(currentUser.systemRole === 'admin' || currentUser.id.toLowerCase() === 'alex') ? 
+                        `<button class="header-btn" onclick="toggleViewerMode()" style="background:rgba(255,255,255,0.1) !important; color:var(--text); border:1px solid var(--glass-border) !important;">
+                            ${sessionStorage.getItem('viewAsViewer') === 'true' ? '👨‍💻 Admin Mode' : '👁️ View as Viewer'}
+                        </button>` : ''
+                    }
+                    <button class="header-btn" onclick="toggleTheme()" style="background:var(--secondary) !important; color:#000;">🌓 Theme</button>
+                    <button class="header-btn" onclick="toggleSettings()" style="background:var(--primary) !important; color:#fff;">⚙️ Settings</button>
+                    <button class="danger" style="width:auto; padding:8px 12px; margin:0;" onclick="logout()">Logout</button>
+                </div>
+            </div>
+            
+            <div id="settingsPanel" style="display:none; margin-top:20px; border-top:1px solid var(--glass-border); padding-top:15px;">
+                
+                <div style="background: var(--card-bg); padding: 15px; border-radius: 8px; margin-bottom: 15px; border: 1px solid var(--glass-border);">
+                    <h5 style="margin: 0 0 10px 0; color: var(--secondary);">UI Color Theme</h5>
+                    <div style="display:flex; gap: 15px; align-items:center; flex-wrap:wrap;">
+                        <div style="display:flex; align-items:center; gap:5px;">
+                            <input type="color" id="mySecondaryColor" value="${currentUser.secondary || '#f59e0b'}" style="width:30px; height:30px; padding:0; cursor:pointer; border:none; background:none;">
+                            <label style="font-size:11px;">Highlight Color</label>
+                        </div>
+                        <div style="display:flex; align-items:center; gap:5px;">
+                            <input type="color" id="myAccentColor" value="${currentUser.accent || '#f43f5e'}" style="width:30px; height:30px; padding:0; cursor:pointer; border:none; background:none;">
+                            <label style="font-size:11px;">Your Avatar Color</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex-row" style="margin-bottom:10px; flex-wrap:wrap;">
+                    <div style="flex:1; display:flex; flex-direction:column; min-width:150px;">
+                        <label style="font-size:10px; color:var(--text-muted); margin-bottom:2px;">Full Name</label>
+                        <input id="myFullNameSettings" value="${currentUser.fullName || ''}" style="margin:0;">
+                    </div>
+                    <div style="flex:1; display:flex; flex-direction:column; min-width:150px;">
+                        <label style="font-size:10px; color:var(--text-muted); margin-bottom:2px;">Display Role / Title</label>
+                        <input id="myRoleSettings" value="${currentUser.role || ''}" ${isAdmin() ? '' : 'disabled title="Only Admins can change roles"'} style="margin:0;">
+                    </div>
+                    <div style="flex:1; display:flex; flex-direction:column; min-width:150px;">
+                        <label style="font-size:10px; color:var(--text-muted); margin-bottom:2px;">Change Password</label>
+                        <input id="myPassword" type="password" placeholder="Leave blank to keep current" style="margin:0;">
+                    </div>
+                </div>
+                
+                <div class="flex-row" style="margin-bottom:10px; flex-wrap:wrap;">
+                    <div style="flex:1; display:flex; flex-direction:column;">
+                        <label style="font-size:10px; color:var(--text-muted); margin-bottom:2px;">Upload New Profile Picture</label>
+                        <input id="myAvatarFile" type="file" accept="image/*" style="margin:0; padding:9px;">
+                    </div>
+                    <div style="flex:0.5; display:flex; flex-direction:column;">
+                        <label style="font-size:10px; color:var(--text-muted); margin-bottom:2px;">Sticker</label>
+                        <input id="myStickerSettings" value="${currentUser.sticker || ''}" style="margin:0;">
+                    </div>
+                    <div style="flex:0.5; display:flex; flex-direction:column;">
+                        <label style="font-size:10px; color:var(--text-muted); margin-bottom:2px;">Birthday</label>
+                        <input id="myBirthdaySettings" type="date" value="${currentUser.birthday || ''}" style="margin:0;">
+                    </div>
+                </div>
+                
+                <div class="flex-row" style="margin-bottom:10px; flex-wrap:wrap;">
+                    <input id="myMessengerSettings" placeholder="Messenger URL" value="${currentUser.messenger || ''}" style="flex:1;">
+                    <input id="myGithubSettings" placeholder="GitHub URL" value="${currentUser.github || ''}" style="flex:1;">
+                    <input id="myGmailSettings" placeholder="Email Address" value="${currentUser.gmail || ''}" style="flex:1;">
+                    <input id="myPhoneSettings" placeholder="Contact Number" value="${currentUser.phone || ''}" style="flex:1;">
+                </div>
+                
+                <button onclick="saveMyProfileFull()" style="margin-top:5px; width:auto; padding:10px 20px;">Update My Profile</button>
+            </div>
+        </div>`;
+
+        if (isAdmin()) {
+            const members = getDB('members');
+            const pending = members.filter(m => m.status === 'pending');
+            if (pending.length > 0) {
+                html += `<div class="glass admin-panel" style="border-left-color:#f59e0b;"><h4 style="margin-top:0; color:#f59e0b;">Pending Account Approvals</h4>`;
+                pending.forEach(p => {
+                    html += `
+                    <div style="display:flex; justify-content:space-between; align-items:center; background:var(--card-bg); padding:10px; border-radius:8px; margin-bottom:5px; flex-wrap:wrap; gap:10px;">
+                        <div style="font-size:13px;"><strong>${p.fullName}</strong> (${p.id}) - Requested: ${p.role.toUpperCase()}</div>
+                        <div style="display:flex; gap:10px;">
+                            <button class="success" style="width:auto; margin:0; padding:5px 15px; font-size:12px;" onclick="approveMember('${p.id}')">Approve</button>
+                            <button class="danger" style="width:auto; margin:0; padding:5px 15px; font-size:12px;" onclick="rejectMember('${p.id}')">Reject</button>
+                        </div>
+                    </div>`;
+                });
+                html += `</div>`;
+            }
+        }
+
+        html += `<h3 style="margin-top: 10px; margin-bottom: 10px; color: var(--secondary);">Team Directory</h3><div class="grid-auto">`;
+        const approvedMembers = getDB('members').filter(m => m.status === 'approved' && m.id !== currentUser.id);
+
+        approvedMembers.forEach(m => {
+            const mColor = getMemberColor(m.id);
+            html += `
+                <div class="unique-member-card" style="cursor:pointer;" onclick="showUserModal('${m.id}')">
+                    ${isAdmin() ? `<button class="danger" style="position:absolute; top:10px; left:10px; font-size:10px; padding: 4px 8px; width:auto; margin:0; z-index:10;" onclick="event.stopPropagation(); removeMember('${m.id}')">Remove</button>` : ''}
+                    
+                    <div style="height: 40px; border-radius: 16px 16px 0 0; background: linear-gradient(135deg, ${mColor}44, ${mColor}00); border-bottom: 1px solid var(--glass-border);"></div>
+                    
+                    <div class="avatar-container" style="position:absolute; top: 5px; left: 50%; transform: translateX(-50%); z-index: 5;">
+                        ${m.avatar 
+                            ? `<img src="${m.avatar}" class="avatar-img" style="width:70px; height:70px; border-color:${mColor};">` 
+                            : `<div class="native-avatar" style="width:70px; height:70px; background:${mColor}; border-color:${mColor};">${userSVG}</div>`
+                        }
+                        ${m.sticker ? `<div class="avatar-sticker" style="width:24px; height:24px; font-size:16px;">${m.sticker}</div>` : ''}
+                    </div>
+                    
+                    <div style="padding: 45px 15px 15px 15px; flex:1; display:flex; flex-direction:column; justify-content:space-between;">
+                        <div>
+                            <div style="font-weight: bold; font-size: 16px; margin-bottom: 5px; color: ${mColor};">${m.fullName}</div>
+                            <div style="font-size: 11px; color: var(--text); opacity: 0.7; margin-bottom: 15px; font-weight:bold;">${m.role.toUpperCase()}</div>
+                        </div>
+                        
+                        <div style="display:flex; justify-content:center; gap:8px; flex-wrap: wrap;">
+                            ${m.messenger ? `<a href="${m.messenger}" target="_blank" onclick="event.stopPropagation()" class="contact-link" style="width:28px; height:28px; font-size:12px;">💬</a>` : ''}
+                            ${m.github ? `<a href="${m.github}" target="_blank" onclick="event.stopPropagation()" class="contact-link" style="width:28px; height:28px; font-size:12px;">🐙</a>` : ''}
+                            ${m.gmail ? `<a href="mailto:${m.gmail}" onclick="event.stopPropagation()" class="contact-link" style="width:28px; height:28px; font-size:12px;">✉️</a>` : ''}
+                            ${m.phone ? `<a href="tel:${m.phone}" onclick="event.stopPropagation()" class="contact-link" style="width:28px; height:28px; font-size:12px;">📞</a>` : ''}
+                        </div>
+                    </div>
+                </div>
+            `;
+        });
+        html += `</div>`;
+        container.innerHTML = html;
+    }
+
+    window.toggleSettings = function() {
+        const panel = document.getElementById('settingsPanel');
+        panel.style.display = panel.style.display === 'none' ? 'block' : 'none';
+    }
+
+    window.saveMyProfileFull = async function() {
+        const fullName = document.getElementById('myFullNameSettings').value;
+        const pass = document.getElementById('myPassword').value;
+        const roleStr = document.getElementById('myRoleSettings') ? document.getElementById('myRoleSettings').value : null;
+        const sticker = document.getElementById('myStickerSettings').value;
+        const birthday = document.getElementById('myBirthdaySettings').value;
+        const messenger = document.getElementById('myMessengerSettings').value;
+        const github = document.getElementById('myGithubSettings').value;
+        const gmail = document.getElementById('myGmailSettings').value;
+        const phone = document.getElementById('myPhoneSettings').value;
+        const fileInput = document.getElementById('myAvatarFile');
+        const secondaryCol = document.getElementById('mySecondaryColor').value;
+        const accentCol = document.getElementById('myAccentColor').value;
+
+        if (!fullName) return customAlert("Full Name is required");
+
+        let avatar = currentUser.avatar;
+
+        if(fileInput && fileInput.files.length > 0) {
+            showLoader("Uploading Avatar...");
+            try {
+                const file = fileInput.files[0];
+                const formData = new FormData();
+                formData.append("file", file);
+                formData.append("upload_preset", "dadevs_preset");
+                
+                const response = await fetch(`https://api.cloudinary.com/v1_1/${CLOUD_NAME}/upload`, { method: "POST", body: formData });
+                const data = await response.json();
+                if (!data.secure_url) throw new Error(data.error?.message || "Cloudinary API Rejected");
+                
+                avatar = data.secure_url; 
+            } catch(e) {
+                hideLoader();
+                customAlert("Avatar Upload Failed: " + e.message);
+                return; 
+            }
+        }
+        hideLoader();
+
+        currentUser.fullName = fullName;
+        currentUser.sticker = sticker;
+        currentUser.birthday = birthday;
+        currentUser.messenger = messenger;
+        currentUser.github = github;
+        currentUser.gmail = gmail;
+        currentUser.phone = phone;
+        currentUser.avatar = avatar;
+        currentUser.secondary = secondaryCol;
+        currentUser.accent = accentCol;
+        if (pass) currentUser.pass = pass; 
+        
+        if (isAdmin() && roleStr) {
+            currentUser.role = roleStr;
+        }
+        
+        updateUserInDB();
+        
+        document.documentElement.style.setProperty('--secondary', secondaryCol);
+        document.documentElement.style.setProperty('--accent', accentCol);
+        
+        customAlert("Profile Updated Successfully!", "✅");
+        
+        const mColor = getMemberColor(currentUser.id);
+        const ppContainer = document.getElementById("topProfileContainer");
+        if(currentUser.avatar) {
+            ppContainer.innerHTML = `<img src="${currentUser.avatar}" style="width:100%; height:100%; object-fit:cover; border-radius:50%; border: 2px solid ${mColor};">`;
+        } else {
+            ppContainer.innerHTML = `<div class="native-avatar" style="width:100%; height:100%; background:${mColor}; border: 2px solid ${mColor}; margin:0;">${userSVG}</div>`;
+        }
+
+        loadModule('Profile');
+    };
+
+    window.approveMember = function(id) {
+        let members = getDB('members'); let m = members.find(x => x.id === id);
+        if (m) { m.status = 'approved'; setDB('members', members); loadModule('Profile'); }
+    };
+    window.rejectMember = function(id) {
+        let members = getDB('members'); setDB('members', members.filter(x => x.id !== id)); loadModule('Profile');
+    };
+    window.removeMember = function(id) {
+        customConfirm(`Are you sure you want to permanently revoke ${id}'s access?`, () => {
+            let members = getDB('members');
+            const idx = members.findIndex(m => m.id === id);
+            if(idx > -1) {
+                members[idx].status = 'removed';
+                setDB('members', members);
+                loadModule('Profile');
+            }
+        });
+    };
+    
+    window.updateMemberRole = function(id, newRole) {
+        if (!isAdmin() && sessionStorage.getItem('viewAsViewer') !== 'true') return;
+        let members = getDB('members');
+        let m = members.find(x => x.id === id);
+        if (m) {
+            m.role = newRole;
+            setDB('members', members);
+        }
+    }
+
+    window.showUserModal = function(userId) {
+        const members = getDB('members');
+        const m = members.find(x => x.id === userId);
+        if(!m) return;
+
+        const timeline = getDB('timeline');
+        const funds = getDB('funds');
+        const mColor = getMemberColor(m.id);
+        
+        const mTasks = timeline.filter(t => t.owner === m.id);
+        const mDone = mTasks.filter(t => t.progress == 100).length;
+        const mFunds = funds.filter(f => f.type === 'in' && f.contributor === m.id).reduce((sum, f) => sum + f.amount, 0);
+
+        let content = `
+            <button class="close-modal" onclick="closeUserModal()">✖</button>
+            <div style="text-align:center; margin-bottom: 20px;">
+                <div class="avatar-container" style="margin: 0 auto 15px auto;">
+                    ${m.avatar 
+                        ? `<img src="${m.avatar}" class="avatar-img" style="width:100px; height:100px; border-color:${mColor};">` 
+                        : `<div class="native-avatar" style="width:100px; height:100px; background:${mColor}; border-color:${mColor};">${userSVG}</div>`
+                    }
+                    ${m.sticker ? `<div class="avatar-sticker" style="width:32px; height:32px; font-size:22px;">${m.sticker}</div>` : ''}
+                </div>
+                <h2 style="margin:0; color:${mColor};">${m.fullName}</h2>
+                ${isAdmin() 
+                    ? `<input type="text" value="${m.role}" style="text-align:center; font-size:12px; margin-top:5px; background:var(--card-bg); border:1px solid var(--glass-border); color:var(--text); width: 80%; padding: 4px; border-radius: 4px;" onchange="updateMemberRole('${m.id}', this.value)" title="Display Role/Title">`
+                    : `<div style="color:var(--text-muted); font-size:12px; margin-top:5px;">${m.role.toUpperCase()}</div>`
+                }
+                ${m.birthday ? `<div style="font-size: 11px; color: var(--text-muted); margin-top:5px;">🎂 Born: ${m.birthday}</div>` : ''}
+            </div>
+
+            <div style="display:flex; justify-content:center; gap:15px; margin-bottom: 20px; flex-wrap: wrap;">
+                ${m.messenger ? `<a href="${m.messenger}" target="_blank" class="contact-link" style="width:40px; height:40px; font-size:18px;" title="Messenger">💬</a>` : ''}
+                ${m.github ? `<a href="${m.github}" target="_blank" class="contact-link" style="width:40px; height:40px; font-size:18px;" title="GitHub">🐙</a>` : ''}
+                ${m.gmail ? `<a href="mailto:${m.gmail}" class="contact-link" style="width:40px; height:40px; font-size:18px;" title="Email">✉️</a>` : ''}
+                ${m.phone ? `<a href="tel:${m.phone}" class="contact-link" style="width:40px; height:40px; font-size:18px;" title="Phone">📞</a>` : ''}
+            </div>
+
+            <div style="background:var(--card-bg); padding:15px; border-radius:8px; border:1px solid var(--glass-border); margin-bottom:15px;">
+                <h4 style="margin:0 0 10px 0; color:var(--accent);">Stats</h4>
+                <div style="display:flex; justify-content:space-around; font-size:14px;">
+                    <div style="text-align:center;"><div style="color:var(--text-muted); font-size:11px;">Contributions</div><strong>₱${mFunds}</strong></div>
+                    <div style="text-align:center;"><div style="color:var(--text-muted); font-size:11px;">Tasks Done</div><strong>${mDone}/${mTasks.length}</strong></div>
+                </div>
+            </div>
+
+            <div style="background:var(--card-bg); padding:15px; border-radius:8px; border:1px solid var(--glass-border); max-height:200px; overflow-y:auto;">
+                <h4 style="margin:0 0 10px 0; color:var(--accent);">Assigned Tasks</h4>
+                `;
+        
+        if (mTasks.length === 0) content += `<p style="font-size:12px; color:var(--text-muted); margin:0;">No tasks assigned.</p>`;
+        else {
+            mTasks.forEach(t => {
+                const isDone = t.progress == 100;
+                content += `
+                    <div style="border-bottom:1px solid rgba(255,255,255,0.1); padding:8px 0; display:flex; justify-content:space-between;">
+                        <div style="font-size:13px;">${t.title}</div>
+                        <div style="font-size:11px; font-weight:bold; color:${isDone ? '#10b981' : '#f59e0b'};">${t.progress}%</div>
+                    </div>`;
+            });
+        }
+        
+        content += `</div>`;
+
+        document.getElementById('userModalContent').innerHTML = content;
+        document.getElementById('userModal').style.display = 'flex';
+    }
+
+    window.closeUserModal = function() {
+        document.getElementById('userModal').style.display = 'none';
+    }
+
+    // --- MODULE: DASHBOARD ---
+    function renderDashboard(container) {
+        const sprints = getDB('sprints');
+        const funds = getDB('funds');
+        const gal = getDB('gallery');
+        
+        const totalFunds = funds.reduce((acc, curr) => curr.type === 'in' ? acc + curr.amount : acc - curr.amount, 0);
+        const doneSprints = sprints.filter(s => s.status === 'Done').length;
+
+        let html = `
+            <div class="grid-2">
+                <div class="glass card">
+                    <h3 class="neon" style="margin-top:0;">Sprint Progress</h3>
+                    <div style="background: rgba(255,255,255,0.1); border-radius: 10px; height: 10px; margin-top: 15px; overflow: hidden;">
+                        <div style="width: ${sprints.length ? (doneSprints/sprints.length)*100 : 0}%; background: var(--secondary); height: 100%; box-shadow: 0 0 10px var(--secondary);"></div>
+                    </div>
+                    <p style="margin-top: 10px; font-size: 14px; color: var(--text-muted);">${doneSprints} of ${sprints.length} Sprints Completed</p>
+                </div>
+                <div class="glass card">
+                    <h3 class="neon" style="margin-top:0;">Financial Overview</h3>
+                    <h2 style="margin: 10px 0; font-size: 32px;">₱${totalFunds.toLocaleString()}</h2>
+                    <p style="font-size: 14px; color: var(--text-muted); margin:0;">Current available balance</p>
+                </div>
+            </div>
+        `;
+
+        html += `<h3 style="margin-top: 20px; margin-bottom: 15px; color: var(--secondary);">Featured Showcase</h3>`;
+        
+        const featured = gal.filter(g => g.featured).reverse();
+        if (featured.length === 0) {
+            html += `<div class="glass card" style="text-align:center; padding: 20px; color:var(--text-muted);">No featured photos yet. Admins can select them in the Gallery.</div>`;
+        } else {
+            html += `<div class="gallery-grid">`;
+            featured.forEach(g => {
+                const safeCaption = (g.caption || '').replace(/'/g, "\\'");
+                html += `
+                <div class="gallery-item" onclick="openLightbox('${g.url}', '${safeCaption}', '${g.batchId || ''}')">
+                    <img src="${g.url}" alt="${g.caption}">
+                    <div class="gallery-caption" style="display:none;">${g.caption}</div>
+                </div>`;
+            });
+            html += `</div>`;
+        }
+
+        container.innerHTML = html;
+    }
+
+    // --- MODULE: TIMELINE ---
+    window.changeTimelinePhase = function(phaseName) {
+        activeTimelinePhase = phaseName;
+        loadModule('Timeline', true);
+    }
+
+    function renderTimeline(container) {
+        const timeline = getDB('timeline'); 
+        const members = getDB('members').filter(m => m.status === 'approved');
+        let html = '';
+        
+        if (isAdmin()) {
+            const assignableMembers = members.filter(m => m.role.toLowerCase() !== 'adviser');
+            const memberOpts = assignableMembers.map(m => `<option value="${m.id}">${m.fullName}</option>`).join('');
+            const uniquePhases = [...new Set(timeline.map(t => t.phase || 'Phase 1'))];
+            const phaseListHtml = uniquePhases.map(f => `<option value="${f}">`).join('');
+
+            html += `
+            <div class="glass admin-panel" id="timelineAdminPanel">
+                <h4 style="margin-top:0; color:var(--accent)" id="tlFormTitle">Admin: Add Timeline Task</h4>
+                <datalist id="phaseOptions">${phaseListHtml}</datalist>
+                <div class="flex-row" style="margin-bottom: 10px;">
+                    <input id="tlPhase" placeholder="Phase (e.g. Phase 1)" list="phaseOptions" style="flex:1; margin:0;" value="${timeline.length > 0 ? timeline[timeline.length-1].phase || 'Phase 1' : 'Phase 1'}">
+                    <input id="tlTitle" placeholder="Task Name" style="flex:2;">
+                    <select id="tlOwner" style="flex:1; margin:0;">
+                        <option value="" disabled selected>Assign Owner...</option>
+                        ${memberOpts}
+                        <option value="Team">Team</option>
+                    </select>
+                    <input id="tlProgress" type="number" min="0" max="100" placeholder="Progress %" style="flex:1;" oninput="
+                        const endInput = document.getElementById('tlEnd');
+                        if(this.value == 100) { endInput.disabled = false; if(!endInput.value) endInput.value = new Date().toISOString().split('T')[0]; } 
+                        else { endInput.disabled = true; endInput.value = ''; }
+                    ">
+                </div>
+                <div class="flex-row">
+                    <div style="flex:1; display:flex; flex-direction:column;">
+                        <label style="font-size:10px; color:var(--text-muted); margin-bottom:2px;">Start Date</label>
+                        <input id="tlStart" type="date" style="margin:0;">
+                    </div>
+                    <div style="flex:1; display:flex; flex-direction:column;">
+                        <label style="font-size:10px; color:var(--text-muted); margin-bottom:2px;">Scheduled Deadline</label>
+                        <input id="tlSched" type="date" style="margin:0;">
+                    </div>
+                    <div style="flex:1; display:flex; flex-direction:column;">
+                        <label style="font-size:10px; color:var(--text-muted); margin-bottom:2px;">End Date (Actual)</label>
+                        <input id="tlEnd" type="date" style="margin:0;" disabled title="Only editable when progress is 100%">
+                    </div>
+                    <button id="tlSubmitBtn" onclick="submitTimeline()" style="flex:1; margin-top: 14px;">Add Task</button>
+                    <button id="tlCancelBtn" onclick="cancelEditTimeline()" style="flex:0.5; margin:top: 14px; display:none; background:rgba(255,255,255,0.1);">Cancel</button>
+                </div>
+            </div>`;
+        }
+        
+        const phases = [...new Set(timeline.map(t => t.phase || 'Unphased'))];
+        if (!activeTimelinePhase && phases.length > 0) activeTimelinePhase = phases[phases.length - 1];
+
+        html += `
+        <div class="glass card" style="padding-bottom: 5px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 15px; flex-wrap:wrap; gap:10px;">
+                <h3 style="margin:0;">Project Schedule & Timeline</h3>
+                ${phases.length > 1 ? `
+                <select onchange="changeTimelinePhase(this.value)" style="width:auto; min-width:150px; margin:0; padding:8px;">
+                    ${phases.map(p => `<option value="${p}" ${p === activeTimelinePhase ? 'selected' : ''}>${p}</option>`).join('')}
+                </select>
+                ` : ''}
+            </div>`;
+
+        if (timeline.length === 0) { 
+            html += `<p style="color:var(--text-muted); font-size: 13px;">No timeline data generated by Admin yet.</p></div>`; 
+        } else {
+            const dates = timeline.flatMap(t => [new Date(t.start).getTime(), new Date(t.scheduled).getTime(), t.end ? new Date(t.end).getTime() : null]).filter(d => d);
+            const minDate = Math.min(...dates); let maxDate = Math.max(...dates); let totalSpan = maxDate - minDate;
+            if (totalSpan === 0) totalSpan = 86400000; totalSpan = totalSpan * 1.05;
+
+            const phaseTasks = timeline.filter(t => (t.phase || 'Unphased') === activeTimelinePhase);
+
+            html += `<div class="timeline-wrapper">`;
+            
+            html += `
+            <div class="phase-container" style="margin-bottom: 15px;">
+                <div style="overflow-x: auto; margin-bottom: 15px;">
+                    <table class="timeline-table">
+                        <thead>
+                            <tr>
+                                <th style="width: 8%;">ID</th>
+                                <th style="width: 25%;">Task</th>
+                                <th style="width: 5%; text-align:center;">Owner</th>
+                                <th style="width: 10%;">Start</th>
+                                <th style="width: 10%;">Sched</th>
+                                <th style="width: 10%;">Actual</th>
+                                <th style="width: 5%;">Prog</th>
+                                <th style="width: 22%; min-width: 150px;">Gantt</th>
+                                ${isAdmin() ? '<th style="width: 5%;">Act</th>' : ''}
+                            </tr>
+                        </thead>
+                        <tbody>
+            `;
+
+            phaseTasks.forEach(t => {
+                const startT = new Date(t.start).getTime(); 
+                const schedT = new Date(t.scheduled).getTime();
+                const endT = t.end ? new Date(t.end).getTime() : schedT; 
+                
+                const leftPerc = ((startT - minDate) / totalSpan) * 100; 
+                let widthPerc = ((endT - startT) / totalSpan) * 100;
+                const schedPerc = ((schedT - minDate) / totalSpan) * 100;
+                if (widthPerc < 2) widthPerc = 2; 
+                
+                const prog = t.progress || 0;
+                const isDone = prog == 100;
+                const isLate = isDone && endT > schedT;
+                const owner = t.owner || 'Team';
+                const oColor = getMemberColor(owner);
+                
+                const ownerObj = members.find(m=>m.id===owner);
+                const ownerName = ownerObj?.id || owner;
+                
+                let avatarHTML = '';
+                if(ownerObj && ownerObj.avatar) {
+                    avatarHTML = `<img src="${ownerObj.avatar}" class="avatar-mini" style="border-color:${oColor}">`;
+                } else {
+                    avatarHTML = `<div class="native-avatar avatar-mini" style="background:${oColor}; border:none;">${userSVGMini}</div>`;
+                }
+
+                let barColor = "linear-gradient(90deg, var(--primary), var(--secondary))"; 
+                if (isDone) barColor = isLate ? "linear-gradient(90deg, #e11d48, #be123c)" : "linear-gradient(90deg, #10b981, #059669)";
+                
+                const formatSmallDate = (dStr) => dStr ? dStr.substring(5) : '---';
+
+                html += `
+                    <tr>
+                        <td style="color:var(--accent); font-weight:bold;">${t.taskId}</td>
+                        <td class="wrap-text" style="font-weight:500;">${t.title}</td>
+                        <td style="text-align:center;">
+                            <div title="${ownerName}" style="display:inline-block; cursor:help;">
+                                <div class="avatar-mini-wrapper" style="width:28px; height:28px;">${avatarHTML}</div>
+                            </div>
+                        </td>
+                        <td style="color:var(--text-muted);">${formatSmallDate(t.start)}</td>
+                        <td style="color:var(--secondary);">${formatSmallDate(t.scheduled)}</td>
+                        <td style="color:${isDone ? (isLate ? '#e11d48' : '#10b981') : '#666'};">${formatSmallDate(t.end)}</td>
+                        <td style="font-weight:bold;">${prog}%</td>
+                        <td style="border:none;">
+                            <div class="gantt-track">
+                                <div class="gantt-bar" style="left: ${leftPerc}%; width: ${widthPerc}%; background: ${barColor};">
+                                    <div style="position:absolute; left:0; top:0; height:100%; width:${prog}%; background:rgba(0,0,0,0.4);"></div>
+                                </div>
+                                <div style="position:absolute; left:${schedPerc}%; top:0; height:100%; width:3px; background:var(--accent); z-index:2; box-shadow:0 0 8px var(--accent);"></div>
+                            </div>
+                        </td>
+                        ${isAdmin() ? `
+                        <td>
+                            <div style="display:flex; gap:5px;">
+                                <button class="icon-btn" style="background:rgba(245, 158, 11, 0.2); color:var(--secondary); padding: 6px 10px; border-radius:4px; font-size:10px;" onclick="editTimeline(${t.id})">✎</button>
+                                <button class="danger" style="position:relative; right:auto; top:auto; background:rgba(225, 29, 72, 0.2); padding: 6px 10px; border-radius:4px; font-size:10px; width:auto; margin:0;" onclick="deleteTimeline(${t.id})">✖</button>
+                            </div>
+                        </td>
+                        ` : ''}
+                    </tr>
+                `;
+            });
+            html += `</tbody></table></div></div></div></div>`; 
+        }
+
+        html += `<h3 style="margin-top: 30px; margin-bottom: 15px; color: var(--secondary);">Individual Task Records</h3>`;
+        html += `<div style="display:flex; flex-direction:column; gap:15px; margin-bottom: 20px;">`;
+        
+        members.forEach(m => {
+            if(m.role.toLowerCase() === 'adviser') return;
+            const mTasks = timeline.filter(t => t.owner === m.id);
+            const mColor = getMemberColor(m.id);
+            
+            html += `
+                <div class="glass card" style="padding: 15px; border-left: 4px solid ${mColor}; cursor:pointer;" onclick="showUserModal('${m.id}')">
+                    <div style="font-weight: bold; color: ${mColor}; margin-bottom: 10px; border-bottom: 1px solid var(--glass-border); padding-bottom: 5px; display:flex; align-items:center; gap:8px;">
+                        <div class="avatar-mini-wrapper">
+                            ${m.avatar ? `<img src="${m.avatar}" class="avatar-mini">` : `<div class="native-avatar avatar-mini" style="background:${mColor}; border:none;">${userSVGMini}</div>`}
+                        </div>
+                        ${m.id}
+                    </div>
+                    <div style="display:flex; flex-direction:column; gap:8px; max-height: 250px; overflow-y: auto; padding-right: 5px;">
+            `;
+            if (mTasks.length === 0) {
+                html += `<div style="font-size: 11px; color: var(--text-muted); text-align: center;">No assigned tasks</div>`;
+            } else {
+                mTasks.sort((a,b) => new Date(a.scheduled) - new Date(b.scheduled)).forEach(t => {
+                    const isDone = t.progress == 100;
+                    const isLate = isDone && new Date(t.end) > new Date(t.scheduled);
+                    const borderCol = isDone ? (isLate ? '#e11d48' : '#10b981') : 'var(--glass-border)';
+                    
+                    html += `
+                        <div style="background: var(--card-bg); padding: 10px; border-radius: 6px; border: 1px solid ${borderCol};">
+                            <div style="display:flex; justify-content:space-between; margin-bottom: 4px;">
+                                <span style="font-weight:bold; font-size:12px; color:var(--text);">${t.title}</span>
+                                <span style="font-size:10px; color:var(--accent);">${t.taskId}</span>
+                            </div>
+                            <div style="font-size:10px; color:var(--text-muted);">Target: ${t.scheduled}</div>
+                            ${isDone ? `<div style="font-size:10px; color:${isLate ? '#e11d48' : '#10b981'};">Done: ${t.end} ${isLate?'(Late)':'(On Time)'}</div>` : ''}
+                            
+                            <div style="margin-top: 5px; background: rgba(255,255,255,0.1); height: 4px; border-radius: 2px; overflow: hidden;">
+                                <div style="width: ${t.progress || 0}%; background: ${isDone ? (isLate ? '#e11d48' : '#10b981') : mColor}; height: 100%;"></div>
+                            </div>
+                            <div style="font-size:10px; color:${mColor}; text-align:right; margin-top:2px;">${t.progress || 0}%</div>
+                        </div>
+                    `;
+                });
+            }
+            html += `</div></div>`;
+        });
+        html += `</div>`;
+
+        container.innerHTML = html;
+    }
+    
+    window.submitTimeline = function() {
+        const phase = document.getElementById('tlPhase').value || 'Phase 1';
+        const title = document.getElementById('tlTitle').value; 
+        const owner = document.getElementById('tlOwner').value; 
+        const start = document.getElementById('tlStart').value; 
+        const sched = document.getElementById('tlSched').value;
+        const progress = document.getElementById('tlProgress').value || 0;
+        const end = document.getElementById('tlEnd').disabled ? "" : document.getElementById('tlEnd').value;
+        
+        if(!title || !owner || !start || !sched) return customAlert("Fill Task Name, Owner, Start, and Scheduled Dates."); 
+        if(progress == 100 && !end) return customAlert("Please provide the Actual End Date for completed tasks.");
+        if(end && new Date(start) > new Date(end)) return customAlert("Start date must be before actual end date.");
+        
+        let tl = getDB('timeline'); 
+        
+        if (editingTimelineId) {
+            const idx = tl.findIndex(t => t.id === editingTimelineId);
+            if (idx > -1) {
+                tl[idx] = { ...tl[idx], phase, title, owner, start, end: end || null, scheduled: sched, progress: parseInt(progress) };
+            }
+            editingTimelineId = null;
+        } else {
+            let maxId = 0;
+            tl.forEach(t => {
+                if(t.taskId && t.taskId.startsWith('TSK-')) {
+                    let num = parseInt(t.taskId.split('-')[1]);
+                    if(num > maxId) maxId = num;
+                }
+            });
+            const taskId = `TSK-${(maxId + 1).toString().padStart(3, '0')}`;
+            tl.push({ id: generateId(), taskId, phase, title, owner, start, end: end || null, scheduled: sched, progress: parseInt(progress) }); 
+        }
+        
+        setDB('timeline', tl); 
+        addNotification(`📋 Timeline Updated: ${title}`);
+        activeTimelinePhase = phase;
+        loadModule('Timeline');
+    }
+    
+    window.editTimeline = function(id) {
+        const tl = getDB('timeline').find(t => t.id === id);
+        if(!tl) return;
+        
+        editingTimelineId = id;
+        document.getElementById('tlPhase').value = tl.phase || 'Phase 1';
+        document.getElementById('tlTitle').value = tl.title;
+        
+        const ownerSelect = document.getElementById('tlOwner');
+        if([...ownerSelect.options].some(o => o.value === tl.owner)) ownerSelect.value = tl.owner;
+        else ownerSelect.value = "Team";
+        
+        document.getElementById('tlStart').value = tl.start;
+        document.getElementById('tlSched').value = tl.scheduled || tl.end || ''; 
+        document.getElementById('tlProgress').value = tl.progress || 0;
+        
+        const endInput = document.getElementById('tlEnd');
+        if (tl.progress == 100) { endInput.disabled = false; endInput.value = tl.end || ''; } 
+        else { endInput.disabled = true; endInput.value = ''; }
+        
+        document.getElementById('tlFormTitle').innerText = `Admin: Edit Task ${tl.taskId}`;
+        document.getElementById('tlSubmitBtn').innerText = "Update Task";
+        document.getElementById('tlCancelBtn').style.display = "block";
+        document.getElementById('timelineAdminPanel').scrollIntoView({ behavior: 'smooth' });
+    }
+    window.cancelEditTimeline = function() { editingTimelineId = null; loadModule('Timeline'); }
+    window.deleteTimeline = function(id) { 
+        customConfirm("Are you sure you want to delete this task?", () => {
+            setDB('timeline', getDB('timeline').filter(t => t.id !== id)); loadModule('Timeline');
+        });
+    }
+
+    // --- MODULE: SPRINT BOARD ---
+    function renderSprintBoard(container) {
+        const sprints = getDB('sprints');
+        const cols = ["To Do", "In Progress", "Review", "Done"]; 
+        let html = '';
+        
+        if (isAdmin()) {
+            html += `
+            <div class="glass admin-panel" style="border-left-color: var(--secondary);">
+                <h4 style="margin-top:0; color:var(--secondary);">Admin: Create Sprint Task</h4>
+                <div class="flex-row" style="margin-bottom:10px;">
+                    <input id="smName" placeholder="Sprint Name/Number" style="flex:2;">
+                    <input id="smWeeks" type="number" placeholder="Weeks" style="flex:1;">
+                    <input id="smPhase" placeholder="Phase (e.g. Dev)" style="flex:2;">
+                </div>
+                <div class="flex-row">
+                    <textarea id="smObj" placeholder="Objectives" style="flex:1; height: 40px;"></textarea>
+                    <textarea id="smDel" placeholder="Deliverables" style="flex:1; height: 40px;"></textarea>
+                    <button onclick="addSprintContainer()" style="flex:0.5; height: 40px; margin:0;">Create Sprint</button>
+                </div>
+            </div>`;
+        }
+        
+        html += `<h3 style="color:var(--secondary); margin-bottom: 15px;">Kanban Board</h3><div class="kanban-board">`;
+        cols.forEach(col => {
+            const colSprints = sprints.filter(s => (s.status || 'To Do') === col);
+            html += `
+                <div class="kanban-col" ondrop="dropSprint(event, '${col}')" ondragover="allowDrop(event)">
+                    <h3>${col} <span style="float:right; background:rgba(255,255,255,0.1); padding: 2px 8px; border-radius:10px; font-size:10px;">${colSprints.length}</span></h3>
+                    <div class="task-list">
+                        ${colSprints.length === 0 ? '<p style="color:var(--text-muted); font-size:12px; text-align:center;">Empty</p>' : ''}
+                        ${colSprints.map(s => `
+                            <div class="task-card" draggable="${isAdmin() ? 'true' : 'false'}" ondragstart="dragSprint(event, ${s.id})">
+                                ${isAdmin() ? `<button class="delete-btn" onclick="deleteSprintContainer(${s.id})">✖</button>` : ''}
+                                <div style="font-weight:bold; font-size: 14px; margin-bottom: 5px; color: var(--secondary);">${s.name}</div>
+                                <div style="font-size: 11px; color: var(--text-muted); margin-bottom: 8px;">Phase: ${s.phase} &bull; ${s.weeks} Weeks</div>
+                                <div style="font-size: 12px; background: var(--card-bg); padding: 5px; border-radius: 4px; margin-bottom: 5px;">
+                                    <strong>Obj:</strong> ${s.objectives}
+                                </div>
+                                <div style="font-size: 12px; background: var(--card-bg); padding: 5px; border-radius: 4px;">
+                                    <strong>Del:</strong> ${s.deliverables}
+                                </div>
+                                ${isAdmin() ? `
+                                <div style="margin-top: 10px; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 10px;">
+                                    <select onchange="moveSprint(${s.id}, this.value)" class="mobile-move-select">
+                                        <option value="" disabled selected>Move to...</option>
+                                        <option value="To Do">To Do</option>
+                                        <option value="In Progress">In Progress</option>
+                                        <option value="Review">Review</option>
+                                        <option value="Done">Done</option>
+                                    </select>
+                                </div>` : ''}
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>`;
+        });
+        html += `</div>`; container.innerHTML = html;
+    }
+    
+    window.addSprintContainer = function() {
+        const name = document.getElementById('smName').value;
+        const weeks = document.getElementById('smWeeks').value;
+        const phase = document.getElementById('smPhase').value;
+        if(!name) return customAlert("Sprint Name is required.");
+        const sprints = getDB('sprints');
+        sprints.push({
+            id: generateId(), name, weeks: weeks||1, phase: phase||'None',
+            objectives: document.getElementById('smObj').value || 'TBD',
+            deliverables: document.getElementById('smDel').value || 'TBD',
+            status: 'To Do'
+        });
+        setDB('sprints', sprints); 
+        addNotification(`🚀 New Sprint Added: ${name}`);
+        loadModule('Sprint Board');
+    }
+    window.deleteSprintContainer = function(id) { 
+        customConfirm("Are you sure you want to delete this sprint task?", () => {
+            setDB('sprints', getDB('sprints').filter(s => s.id !== id)); loadModule('Sprint Board');
+        });
+    }
+
+    window.allowDrop = function(ev) { if(isAdmin()) ev.preventDefault(); }
+    window.dragSprint = function(ev, id) { if(isAdmin()){ ev.dataTransfer.setData("sprintId", id); isDraggingCard = true; } }
+    window.dropSprint = function(ev, newStatus) {
+        if(!isAdmin()) return; ev.preventDefault(); const id = parseInt(ev.dataTransfer.getData("sprintId"));
+        let sprints = getDB('sprints'); const sIdx = sprints.findIndex(s => s.id === id);
+        if (sIdx > -1) { sprints[sIdx].status = newStatus; setDB('sprints', sprints); loadModule('Sprint Board'); }
+        isDraggingCard = false;
+    }
+    document.addEventListener('dragend', () => isDraggingCard = false);
+    
+    window.moveSprint = function(id, newStatus) {
+        if(!isAdmin() || !newStatus) return;
+        let sprints = getDB('sprints'); const sIdx = sprints.findIndex(s => s.id === id);
+        if (sIdx > -1) { sprints[sIdx].status = newStatus; setDB('sprints', sprints); loadModule('Sprint Board'); }
+    }
+
+    // --- MODULE: CALENDAR ---
+    const eventColors = { 'meeting': '#3b82f6', 'overnight': '#8b5cf6', 'defense': '#e11d48', 'other': '#10b981' };
+
+    window.showDayEvents = function(dateStr) {
+        const manualEvents = getDB('calendar'); 
+        const timeline = getDB('timeline');
+        const members = getDB('members');
+        let dayEvents = [];
+
+        manualEvents.forEach(e => { if(e.date === dateStr) dayEvents.push(e); });
+        timeline.forEach(t => { if(t.scheduled === dateStr) dayEvents.push({ title: `Due: ${t.title}`, type: 'timeline-task', owner: t.owner }); });
+        
+        const [year, month, day] = dateStr.split('-');
+        members.forEach(m => {
+            if (m.birthday && m.birthday.substring(5) === `${month}-${day}`) {
+                dayEvents.push({ title: `🎂 ${m.fullName}'s Bday`, type: 'birthday', owner: m.id });
+            }
+        });
+
+        if(dayEvents.length === 0) {
+            customAlert(`No events or tasks scheduled for ${dateStr}.`, "📅");
+            return;
+        }
+
+        let msgHtml = `<h4 style="margin: 0 0 10px 0; color: var(--secondary); text-align: left;">📅 ${dateStr}</h4><div style="text-align: left; max-height: 250px; overflow-y: auto; padding-right:5px;">`;
+        dayEvents.forEach(e => {
+            let color = 'var(--text)';
+            if(e.type === 'timeline-task') color = getMemberColor(e.owner);
+            else if(e.type === 'birthday') color = '#f59e0b';
+            else color = eventColors[e.type] || '#f59e0b';
+            
+            msgHtml += `
+            <div style="padding: 12px; border-left: 4px solid ${color}; background: var(--card-bg); margin-bottom: 8px; border-radius: 6px;">
+                <div style="font-weight:bold; font-size:14px; color: ${color};">${e.title}</div>
+                <div style="font-size:10px; color:var(--text-muted); margin-top:4px; text-transform:capitalize;">
+                    ${e.type === 'timeline-task' ? 'Task' : e.type} ${e.owner ? `(${e.owner})` : ''}
+                </div>
+            </div>`;
+        });
+        msgHtml += `</div>`;
+        
+        customAlert(msgHtml, "", true); 
+    };
+
+    function renderCalendar(container) {
+        const manualEvents = getDB('calendar'); 
+        const timeline = getDB('timeline');
+        const members = getDB('members');
+        const currentYear = viewDate.getFullYear();
+        
+        let allEvents = [...manualEvents];
+        
+        timeline.forEach(t => {
+            if (t.scheduled) {
+                allEvents.push({ id: 'tl_' + t.id, title: `Due: ${t.title}`, date: t.scheduled, type: 'timeline-task', owner: t.owner });
+            }
+        });
+
+        members.forEach(m => {
+            if (m.birthday) {
+                const bdayMD = m.birthday.substring(5); 
+                allEvents.push({ id: 'bday_' + m.id, title: `🎂 ${m.fullName}'s Bday`, date: `${currentYear}-${bdayMD}`, type: 'birthday', owner: m.id });
+            }
+        });
+
+        let html = '';
+        if (isAdmin()) {
+            html += `
+            <div class="glass admin-panel">
+                <h4 style="margin-top:0; color:var(--accent)">Admin: Schedule Manual Event</h4>
+                <div class="flex-row">
+                    <input id="evTitle" placeholder="Event Title" style="flex:2;">
+                    <input id="evDate" type="date" style="flex:1;">
+                    <select id="evType" style="flex:1;">
+                        <option value="meeting" style="color:#3b82f6;">🔵 Meeting</option>
+                        <option value="overnight" style="color:#8b5cf6;">🟣 Overnight</option>
+                        <option value="defense" style="color:#e11d48;">🔴 Defense</option>
+                        <option value="other" style="color:#10b981;">🟢 Other</option>
+                    </select>
+                    <button onclick="addEvent()" style="flex:1; margin:0;">Schedule</button>
+                </div>
+            </div>`;
+        }
+
+        const currentMonth = viewDate.getMonth(); 
+        const monthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+        const monthShortNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+        const firstDay = new Date(currentYear, currentMonth, 1).getDay();
+        const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
+        const todayStr = new Date().toISOString().split('T')[0];
+        
+        const monthEvents = allEvents.filter(e => { const eDate = new Date(e.date); return eDate.getMonth() === currentMonth && eDate.getFullYear() === currentYear; }).sort((a,b) => new Date(a.date) - new Date(b.date));
+
+        html += `
+        <div class="grid-3">
+            <div class="glass card">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 20px;">
+                    <h3 style="margin:0;" class="neon">${monthNames[currentMonth]} ${currentYear}</h3>
+                    <div style="display:flex; gap: 5px;">
+                        <button class="icon-btn" onclick="changeMonth(-1)">&#8592;</button>
+                        <button class="icon-btn" onclick="changeMonth(1)">&#8594;</button>
+                    </div>
+                </div>
+                <div class="cal-grid">
+                    <div class="cal-header">Sun</div><div class="cal-header">Mon</div><div class="cal-header">Tue</div>
+                    <div class="cal-header">Wed</div><div class="cal-header">Thu</div><div class="cal-header">Fri</div><div class="cal-header">Sat</div>`;
+        
+        for(let i = 0; i < firstDay; i++) { html += `<div class="cal-day empty"></div>`; }
+        for(let d = 1; d <= daysInMonth; d++) {
+            const dateStr = `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+            const isToday = dateStr === todayStr ? 'today' : '';
+            const dayEvents = allEvents.filter(e => e.date === dateStr);
+            
+            let dots = ''; 
+            dayEvents.forEach(e => { 
+                let style = '';
+                if (e.type === 'timeline-task') {
+                    let color = getMemberColor(e.owner);
+                    style = `background: ${color}; box-shadow: 0 0 5px ${color};`;
+                } else if (e.type === 'birthday') {
+                    style = `background: #f59e0b; box-shadow: 0 0 5px #f59e0b;`;
+                } else {
+                    let color = eventColors[e.type] || '#f59e0b';
+                    style = `background: ${color}; box-shadow: 0 0 5px ${color};`;
+                }
+                dots += `<div class="cal-event-dot event-${e.type}" style="${style}" title="${e.title}"></div>`; 
+            });
+            html += `<div class="cal-day active-day ${isToday}" onclick="showDayEvents('${dateStr}')" title="Click to view events"><div style="font-size:14px;">${d}</div><div style="display:flex; gap:3px; flex-wrap:wrap; justify-content:center; width:100%; margin-top:2px;">${dots}</div></div>`;
+        }
+        
+        html += `</div></div>
+            <div class="glass card" style="display:flex; flex-direction:column;">
+                <h3 style="margin:0; color:var(--accent);">Scheduled Events & Deadlines</h3><div style="flex:1; overflow-y:auto; padding-right:5px;">`;
+        if(monthEvents.length === 0) { html += `<p style="color:var(--text-muted); font-size:14px; text-align:center;">No events scheduled this month.</p>`; } 
+        else {
+            monthEvents.forEach(e => {
+                const isTimeline = e.type === 'timeline-task';
+                const isBday = e.type === 'birthday';
+                
+                let borderCol = 'transparent';
+                if(isTimeline) borderCol = getMemberColor(e.owner);
+                else if(isBday) borderCol = '#f59e0b';
+                else borderCol = eventColors[e.type] || '#f59e0b';
+                
+                const eDay = parseInt(e.date.split('-')[2]);
+
+                html += `
+                <div class="event-list-item" style="display:flex; align-items:center; padding: 12px; background: var(--card-bg); border-radius: 10px; margin-bottom: 10px; border-left: 4px solid ${borderCol}; box-shadow: 0 2px 8px rgba(0,0,0,0.1); cursor:pointer;" onclick="showDayEvents('${e.date}')">
+                    <div style="background: rgba(255,255,255,0.1); border-radius: 6px; padding: 6px; text-align:center; min-width:40px; margin-right:12px;">
+                        <div style="font-size:10px; text-transform:uppercase; color: ${borderCol}; font-weight:bold;">${monthShortNames[currentMonth]}</div>
+                        <div style="font-size:16px; font-weight:bold; color:var(--text);">${eDay}</div>
+                    </div>
+                    <div style="flex:1;">
+                        <div style="font-weight:bold; font-size:14px; color:var(--text);">${e.title}</div>
+                        <div style="font-size:11px; color:var(--text-muted);">${e.date} &bull; <span style="text-transform:capitalize">${isTimeline ? `Timeline (${e.owner})` : e.type}</span></div>
+                    </div>
+                    ${(isAdmin() && !isTimeline && !isBday) ? `<button class="danger" style="position:relative; width:auto; padding: 4px 8px; margin:0; font-size: 10px;" onclick="event.stopPropagation(); deleteEvent(${e.id})">✖</button>` : ''}
+                </div>`;
+            });
+        }
+        html += `</div></div></div>`; container.innerHTML = html;
+    }
+    window.changeMonth = function(dir) { viewDate.setMonth(viewDate.getMonth() + dir); loadModule('Calendar'); }
+    window.addEvent = function() {
+        const title = document.getElementById('evTitle').value; const date = document.getElementById('evDate').value; const type = document.getElementById('evType').value;
+        if(!title || !date) return customAlert("Title and Date are required.");
+        const events = getDB('calendar'); events.push({ id: generateId(), title, date, type }); setDB('calendar', events); loadModule('Calendar');
+    }
+    window.deleteEvent = function(id) { 
+        customConfirm("Are you sure you want to delete this event?", () => {
+            setDB('calendar', getDB('calendar').filter(e => e.id !== id)); loadModule('Calendar'); 
+        });
+    }
+
+    // --- MODULE: FUNDS ---
+    window.toggleFunds = function(id) {
+        const el = document.getElementById(id);
+        el.style.display = el.style.display === 'none' ? 'flex' : 'none';
+    }
+
+    function renderFunds(container) {
+        const funds = getDB('funds'); 
+        const members = getDB('members');
+        
+        let total = 0, income = 0, expenses = 0;
+        let memberTotals = {};
+        members.forEach(m => memberTotals[m.id] = 0);
+        
+        let incomeList = []; let expenseList = [];
+
+        funds.forEach(f => { 
+            if(f.type === 'in') { 
+                total += f.amount; income += f.amount; 
+                incomeList.push(f);
+                if (memberTotals[f.contributor] !== undefined) memberTotals[f.contributor] += f.amount;
+            } else { 
+                total -= f.amount; expenses += f.amount; 
+                expenseList.push(f);
+            } 
+        });
+
+        let html = `
+            <div class="stats-grid" style="margin-bottom: 20px;">
+                <div class="glass card" style="text-align: center; padding: 15px; margin-bottom:0;">
+                    <h3 style="color:var(--text-muted); margin:0 0 5px 0; font-size:12px; text-transform:uppercase;">Total Balance</h3>
+                    <h2 class="neon" style="font-size: 28px; margin:0;">₱${total.toLocaleString()}</h2>
+                </div>
+                <div class="glass card" style="text-align: center; padding: 15px; margin-bottom:0;">
+                    <h3 style="color:#10b981; margin:0 0 5px 0; font-size:12px; text-transform:uppercase;">Total Income</h3>
+                    <div style="font-size: 22px; font-weight:bold; color:var(--text);">₱${income.toLocaleString()}</div>
+                </div>
+                <div class="glass card" style="text-align: center; padding: 15px; margin-bottom:0;">
+                    <h3 style="color:#e11d48; margin:0 0 5px 0; font-size:12px; text-transform:uppercase;">Total Expenses</h3>
+                    <div style="font-size: 22px; font-weight:bold; color:var(--text);">₱${expenses.toLocaleString()}</div>
+                </div>
+            </div>`;
+            
+        html += `<h3 style="margin-bottom: 10px;">Member Contributions (₱50 / Week)</h3><div class="funds-contributions-grid" style="margin-bottom: 20px;">`;
+        members.forEach(m => {
+            if(m.role.toLowerCase() === 'adviser') return;
+            const mTotal = memberTotals[m.id]; const weeks = Math.floor(mTotal / 50);
+            const mColor = getMemberColor(m.id);
+            html += `
+                <div class="glass card" style="padding: 15px; text-align: center; border-top: 3px solid ${mColor}; cursor:pointer; margin-bottom:0;" onclick="showUserModal('${m.id}')">
+                    <div style="font-weight: bold; color: ${mColor}; font-size:14px;">${m.fullName}</div>
+                    <div style="font-size: 18px; font-weight: bold; margin: 5px 0;">₱${mTotal}</div>
+                    <div style="font-size: 10px; color: var(--text-muted);">${weeks} Weeks Paid</div>
+                </div>
+            `;
+        });
+        html += `</div>`;
+
+        if (isAdmin()) {
+            const todayStr = new Date().toISOString().split('T')[0];
+            const assignableMembers = members.filter(m => m.role.toLowerCase() !== 'adviser');
+            const memberOpts = assignableMembers.map(m => `<option value="${m.id}">${m.fullName}</option>`).join('');
+            
+            html += `
+            <div class="glass admin-panel">
+                <h4 style="margin-top:0; color:var(--accent)">Admin: Record Transaction</h4>
+                <div class="flex-row">
+                    <select id="fundType" style="flex:1;" onchange="
+                        if(this.value === 'in') { document.getElementById('fundContributor').style.display='block'; document.getElementById('fundDesc').style.display='none'; }
+                        else { document.getElementById('fundContributor').style.display='none'; document.getElementById('fundDesc').style.display='block'; }
+                    ">
+                        <option value="in">Contribution (Income)</option><option value="out">Expense (-)</option>
+                    </select>
+                    <input id="fundDate" type="date" value="${todayStr}" style="flex:1;">
+                    <select id="fundContributor" style="flex:2; display:block;">
+                        <option value="" disabled selected>Select Contributor...</option>
+                        ${memberOpts}
+                        <option value="Other">Other / Misc Income</option>
+                    </select>
+                    <input id="fundDesc" placeholder="Expense Description" style="flex:2; display:none;">
+                    <input id="fundAmt" type="number" placeholder="Amount (₱)" style="flex:1;">
+                    <button onclick="addFund()" style="flex:1; margin:0;">Record</button>
+                </div>
+            </div>`;
+        }
+
+        html += `<div class="grid-2">`;
+        
+        // Income List Expandable
+        html += `<div class="glass card" style="padding:10px;">
+            <div class="collapsible-header" onclick="toggleFunds('incomeListContainer')">
+                <h3 style="margin:0; color:#10b981; font-size:15px;">Contributions History</h3>
+                <span style="color:var(--text-muted); font-size:10px;">▼ Expand</span>
+            </div>
+            <div id="incomeListContainer" style="display:flex; flex-direction:column; gap:10px; margin-top:15px;">`;
+        if (incomeList.length === 0) html += `<p style="text-align:center; color:var(--text-muted); font-size:12px;">No contributions.</p>`;
+        else {
+            incomeList.sort((a,b) => new Date(b.date) - new Date(a.date)).forEach(f => {
+                const cName = members.find(m=>m.id === f.contributor)?.fullName || f.contributor || 'Unknown';
+                html += `
+                    <div style="display:flex; justify-content:space-between; padding:10px; background:var(--card-bg); border-radius:8px; align-items:center; border:1px solid var(--glass-border);">
+                        <div><div style="font-weight:bold; color:var(--secondary); font-size:14px;">${cName}</div><div style="font-size:10px; color:var(--text-muted);">${f.date}</div></div>
+                        <div style="display:flex; align-items:center; gap: 10px;">
+                            <div style="font-weight:bold; color:#10b981;">+₱${f.amount}</div>
+                            ${isAdmin() ? `<button class="delete-btn" style="position:static; padding:4px 8px;" onclick="deleteFund(${f.id})">✖</button>` : ''}
+                        </div>
+                    </div>`;
+            });
+        }
+        html += `</div></div>`;
+
+        // Expenses List Expandable
+        html += `<div class="glass card" style="padding:10px;">
+            <div class="collapsible-header" onclick="toggleFunds('expenseListContainer')">
+                <h3 style="margin:0; color:#e11d48; font-size:15px;">Expenses History</h3>
+                <span style="color:var(--text-muted); font-size:10px;">▼ Expand</span>
+            </div>
+            <div id="expenseListContainer" style="display:none; flex-direction:column; gap:10px; margin-top:15px;">`;
+        if (expenseList.length === 0) html += `<p style="text-align:center; color:var(--text-muted); font-size:12px;">No expenses.</p>`;
+        else {
+            expenseList.sort((a,b) => new Date(b.date) - new Date(a.date)).forEach(f => {
+                html += `
+                    <div style="display:flex; justify-content:space-between; padding:10px; background:var(--card-bg); border-radius:8px; align-items:center; border:1px solid var(--glass-border);">
+                        <div><div style="font-weight:bold; font-size:14px;">${f.desc}</div><div style="font-size:10px; color:var(--text-muted);">${f.date}</div></div>
+                        <div style="display:flex; align-items:center; gap: 10px;">
+                            <div style="font-weight:bold; color:#e11d48;">-₱${f.amount}</div>
+                            ${isAdmin() ? `<button class="delete-btn" style="position:static; padding:4px 8px;" onclick="deleteFund(${f.id})">✖</button>` : ''}
+                        </div>
+                    </div>`;
+            });
+        }
+        html += `</div></div></div>`; 
+
+        container.innerHTML = html;
+    }
+    
+    window.addFund = function() {
+        const type = document.getElementById('fundType').value;
+        const date = document.getElementById('fundDate').value; 
+        const amt = parseFloat(document.getElementById('fundAmt').value); 
+        let desc = ""; let contributor = "";
+        
+        if (type === 'in') {
+            contributor = document.getElementById('fundContributor').value;
+            if(!contributor) return customAlert("Select a contributor.");
+            desc = "Contribution";
+        } else {
+            desc = document.getElementById('fundDesc').value;
+            if(!desc) return customAlert("Enter expense description.");
+        }
+
+        if (isNaN(amt) || amt <= 0 || !date) return customAlert("Enter valid date and amount.");
+        
+        const funds = getDB('funds'); 
+        funds.push({ id: generateId(), date, desc, amount: amt, type, contributor }); 
+        setDB('funds', funds); 
+        addNotification(`💰 New ${type==='in'?'Income':'Expense'} Recorded: ₱${amt}`);
+        loadModule('Funds');
+    }
+    window.deleteFund = function(id) { 
+        customConfirm("Are you sure you want to delete this transaction?", () => {
+            setDB('funds', getDB('funds').filter(f => f.id !== id)); loadModule('Funds'); 
+        });
+    }
+
+    // --- RESOURCES ---
+    function renderResources(container) {
+        const res = getDB('resources'); let html = '';
+        
+        const allUsedTags = [...new Set(res.flatMap(r => r.tags || []))];
+        const allTags = [...new Set([...defaultResTags, ...allUsedTags])];
+        const dlTags = allTags.map(t => `<div class="tag-chip" onclick="appendResTag('${t}')">+ ${t}</div>`).join('');
+
+        if (isAdmin()) {
+            html += `
+            <div class="glass admin-panel" id="resAdminPanel">
+                <h4 style="margin-top:0; color:var(--accent)" id="resFormTitle">Admin: Add Resource</h4>
+                <div class="flex-row" style="margin-bottom:10px;">
+                    <input id="resTitle" placeholder="Resource Title" style="flex:2;">
+                    <select id="resType" style="flex:1;" onchange="
+                        document.getElementById('resUrl').style.display = this.value === 'link' ? 'block' : 'none';
+                        document.getElementById('resFile').style.display = this.value === 'file' ? 'block' : 'none';
+                    ">
+                        <option value="link">Web Link</option>
+                        <option value="file">Upload File</option>
+                    </select>
+                </div>
+                <div class="flex-row" style="margin-bottom:10px;">
+                    <input id="resUrl" placeholder="Target URL" style="flex:2; display:block; margin:0;">
+                    <input id="resFile" type="file" style="flex:2; display:none; margin:0; padding: 9px;" accept=".pdf,.doc,.docx,.xls,.xlsx,.txt,.zip,.rar">
+                    <input id="resDesc" placeholder="Short Description" style="flex:2; margin:0;">
+                </div>
+                <div class="flex-row">
+                    <input id="resTags" placeholder="Tags (Comma separated, e.g. Survey, Docs)" style="flex:3; margin:0;">
+                    <button id="resSubmitBtn" onclick="addResource()" style="flex:1; margin:0;">Add Resource</button>
+                    <button id="resCancelBtn" onclick="cancelEditResource()" style="flex:0.5; margin:0; display:none; background:rgba(255,255,255,0.1);">Cancel</button>
+                </div>
+                <div style="display:flex; gap:5px; margin-top:10px; flex-wrap:wrap;">
+                    <span style="font-size:10px; color:var(--text-muted); margin-right:5px; line-height:20px;">Quick Tags:</span>
+                    ${dlTags}
+                </div>
+            </div>`;
+        }
+
+        const filterChips = allTags.map(t => `
+            <div class="tag-chip ${resActiveTag === t ? 'active' : ''}" onclick="setResTag('${t}')">${t}</div>
+        `).join('');
+
+        html += `
+        <div class="glass card">
+            <div style="display:flex; gap:10px; margin-bottom: 15px;">
+                <input class="res-search" placeholder="🔍 Search resources by title or description..." value="${resSearchTerm}" onkeyup="setResSearch(this.value)" id="resSearchInput">
+            </div>
+            <div style="display:flex; gap:5px; margin-bottom: 20px; flex-wrap:wrap;">
+                <div class="tag-chip ${resActiveTag === null ? 'active' : ''}" onclick="setResTag(null)">All</div>
+                ${filterChips}
+            </div>
+            <div style="display:flex; flex-direction:column; gap:8px;">
+        `;
+
+        // PINNED FIRST, THEN OTHERS
+        let filteredRes = res.filter(r => {
+            const matchesSearch = !resSearchTerm || r.title.toLowerCase().includes(resSearchTerm) || r.desc.toLowerCase().includes(resSearchTerm);
+            const matchesTag = !resActiveTag || (r.tags && r.tags.includes(resActiveTag));
+            return matchesSearch && matchesTag;
+        }).sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));
+
+        if (filteredRes.length === 0) {
+            html += `<p style="color:var(--text-muted); text-align:center;">No resources found.</p>`;
+        } else {
+            filteredRes.forEach(r => {
+                const isFile = r.type === 'file';
+                const tagDisplay = (r.tags || []).map(t => `<span style="background:rgba(255,255,255,0.1); padding:2px 4px; border-radius:4px; font-size:9px; margin-right:4px;">${t}</span>`).join('');
+                
+                const pinBadge = r.pinned ? `<span style="background:#f59e0b; color:#000; padding:2px 6px; border-radius:4px; font-size:9px; font-weight:bold; margin-right:5px;">📌 PINNED</span>` : '';
+                const borderStyle = r.pinned ? 'border: 1px solid #f59e0b;' : 'border: 1px solid var(--glass-border);';
+
+                html += `
+                    <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; padding: 10px; background: var(--card-bg); border-radius: 8px; ${borderStyle}">
+                        <div style="display:flex; align-items:center; flex:1; min-width: 200px;">
+                            <div style="width: 30px; height: 30px; border-radius: 6px; background: rgba(245, 158, 11, 0.1); color: var(--secondary); display: flex; justify-content: center; align-items: center; font-weight: bold; font-size: 16px; margin-right: 12px; flex-shrink:0;">${isFile ? '📄' : '🔗'}</div>
+                            <div>
+                                <div style="font-weight:bold; font-size:13px; color:var(--text);">${pinBadge}${r.title}</div>
+                                <div style="font-size:10px; color:var(--text-muted); margin-top:2px;">${r.desc} ${isFile && r.fileName ? `(${r.fileName})` : ''}</div>
+                                <div style="margin-top:4px;">${tagDisplay}</div>
+                            </div>
+                        </div>
+                        <div style="display:flex; gap:6px; justify-content: flex-end; width:100%; max-width: max-content; margin-top: 5px;">
+                            ${isFile 
+                                ? `<button class="success" onclick="downloadFile('${r.url}', '${r.fileName || 'resource'}')" style="width:auto; padding:6px 12px; margin:0; font-size:11px;">Download</button>`
+                                : `<button class="success" onclick="window.open('${r.url}', '_blank')" style="width:auto; padding:6px 12px; margin:0; font-size:11px;">Open</button>`
+                            }
+                            ${isAdmin() ? `
+                                <button class="icon-btn" style="background:rgba(245, 158, 11, 0.2); color:#f59e0b; padding: 6px 12px; border-radius:8px; font-size:11px;" onclick="togglePinResource(${r.id})">${r.pinned ? 'Unpin' : 'Pin'}</button>
+                                <button class="icon-btn" style="background:rgba(255,255,255,0.1); color:var(--text); padding: 6px 12px; border-radius:8px; font-size:11px;" onclick="editResource(${r.id})">Edit</button>
+                                <button class="danger" onclick="deleteResource(${r.id})" style="width:auto; padding:6px 12px; margin:0; font-size:11px;">Drop</button>
+                            ` : ''}
+                        </div>
+                    </div>`;
+            });
+        }
+        html += `</div></div>`; container.innerHTML = html;
+        
+        if(resSearchTerm !== '') {
+            const el = document.getElementById('resSearchInput');
+            if(el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); }
+        }
+    }
+    
+    window.setResSearch = (val) => { 
+        resSearchTerm = val.toLowerCase(); 
+        renderResources(document.getElementById('contentArea')); 
+    }
+    window.setResTag = (tag) => { resActiveTag = resActiveTag === tag ? null : tag; loadModule('Resources', true); }
+    window.appendResTag = (tag) => {
+        const input = document.getElementById('resTags');
+        let current = input.value.split(',').map(t=>t.trim()).filter(t=>t);
+        if(!current.includes(tag)) current.push(tag);
+        input.value = current.join(', ');
+    }
+
+    window.togglePinResource = function(id) {
+        let res = getDB('resources');
+        const r = res.find(x => x.id === id);
+        if (r) {
+            r.pinned = !r.pinned;
+            setDB('resources', res);
+            loadModule('Resources', true);
+        }
+    }
+
+    window.editResource = function(id) {
+        const r = getDB('resources').find(x => x.id === id);
+        if(!r) return;
+        editingResourceId = id;
+        document.getElementById('resTitle').value = r.title;
+        document.getElementById('resType').value = r.type;
+        
+        if(r.type === 'link') {
+            document.getElementById('resUrl').style.display = 'block';
+            document.getElementById('resFile').style.display = 'none';
+            document.getElementById('resUrl').value = r.url;
+        } else {
+            document.getElementById('resUrl').style.display = 'none';
+            document.getElementById('resFile').style.display = 'block';
+        }
+        
+        document.getElementById('resDesc').value = r.desc;
+        document.getElementById('resTags').value = (r.tags || []).join(', ');
+        
+        document.getElementById('resFormTitle').innerText = "Admin: Edit Resource";
+        document.getElementById('resSubmitBtn').innerText = "Update";
+        document.getElementById('resCancelBtn').style.display = "block";
+        document.getElementById('resAdminPanel').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    window.cancelEditResource = function() { editingResourceId = null; loadModule('Resources'); }
+
+    window.addResource = async function() {
+        const title = document.getElementById('resTitle').value; 
+        const type = document.getElementById('resType').value;
+        const desc = document.getElementById('resDesc').value;
+        const tagsStr = document.getElementById('resTags').value;
+        const tags = tagsStr.split(',').map(t=>t.trim()).filter(t=>t);
+
+        if(!title) return customAlert("Title is required.");
+
+        let res = getDB('resources');
+        let existing = editingResourceId ? res.find(r => r.id === editingResourceId) : null;
+
+        if (type === 'link') {
+            const url = document.getElementById('resUrl').value;
+            if(!url) return customAlert("URL is required.");
+            
+            if (existing) {
+                existing.title = title; existing.type = type; existing.url = url; existing.desc = desc; existing.tags = tags;
+            } else {
+                res.push({ id: generateId(), title, type, url, desc, tags, pinned: false }); 
+            }
+            editingResourceId = null;
+            setDB('resources', res); 
+            addNotification(`🔗 New Resource Added: ${title}`);
+            loadModule('Resources');
+        } else {
+            const fileInput = document.getElementById('resFile');
+            if(!fileInput.files[0] && !existing) return customAlert("Please select a file.");
+            
+            if (fileInput.files[0]) {
+                const file = fileInput.files[0];
+                if(file.size > 500000) return customAlert("File is too large for database storage. Max size 500KB. Use Web Link instead.");
+                
+                showLoader("Processing file...");
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    if (existing) {
+                        existing.title = title; existing.type = type; existing.url = e.target.result; existing.desc = desc; existing.fileName = file.name; existing.tags = tags;
+                    } else {
+                        res.push({ id: generateId(), title, type, url: e.target.result, desc, fileName: file.name, tags, pinned: false }); 
+                    }
+                    editingResourceId = null;
+                    setDB('resources', res); 
+                    addNotification(`📄 New File Added: ${title}`);
+                    hideLoader();
+                    loadModule('Resources');
+                };
+                reader.readAsDataURL(file);
+            } else if (existing) {
+                existing.title = title; existing.type = type; existing.desc = desc; existing.tags = tags;
+                editingResourceId = null;
+                setDB('resources', res); loadModule('Resources');
+            }
+        }
+    }
+    window.deleteResource = function(id) { 
+        customConfirm("Are you sure you want to drop this resource?", () => {
+            setDB('resources', getDB('resources').filter(r => r.id !== id)); loadModule('Resources'); 
+        });
+    }
+
+    // --- GALLERY ---
+    function renderGallery(container) {
+        const gal = getDB('gallery'); let html = '';
+        
+        if (isAdmin()) {
+            const uniqueFolders = [...new Set(gal.map(g => g.folder || 'Uncategorized'))];
+            const dataListHtml = uniqueFolders.map(f => `<option value="${f}">`).join('');
+
+            html += `
+            <div class="glass admin-panel">
+                <h4 style="margin-top:0; color:var(--accent)">Admin: Add Photo to Gallery</h4>
+                
+                <div style="display:flex; flex-wrap:wrap; gap:10px; margin-bottom: 15px;">
+                    <div style="flex:1; min-width: 250px; background: rgba(0,0,0,0.3); padding: 15px; border-radius: 8px; border: 1px dashed var(--secondary);">
+                        <h5 style="margin: 0 0 10px 0; color: var(--secondary);">Option 1: Cloudinary Upload</h5>
+                        <input id="galFile" type="file" multiple accept="image/*" style="margin:0; padding:9px;">
+                        <div style="font-size: 10px; color: #ffaa00; margin-top: 5px;">Uploads natively via Cloudinary API. Supports multi-selection.</div>
+                    </div>
+                    
+                    <div style="flex:1; min-width: 250px; background: rgba(0,0,0,0.3); padding: 15px; border-radius: 8px; border: 1px dashed #10b981;">
+                        <h5 style="margin: 0 0 10px 0; color: #10b981;">Option 2: Paste URL (Fallback)</h5>
+                        <input id="galUrl" placeholder="Paste Image Link (e.g. Imgur, Drive)" style="margin:0;">
+                        <div style="font-size: 10px; color: var(--text-muted); margin-top: 5px;">If file uploads ever block your device, paste a public image link here.</div>
+                    </div>
+                </div>
+
+                <datalist id="folderOptions">${dataListHtml}</datalist>
+                <div class="flex-row">
+                    <input id="galFolder" placeholder="Folder Name" list="folderOptions" style="flex:1; margin:0;" value="${currentGalleryFolder && currentGalleryFolder !== 'ALL_PHOTOS' && currentGalleryFolder !== 'FEATURED_SHOWCASE' ? currentGalleryFolder : ''}">
+                    <input id="galCap" placeholder="Caption (Optional)" style="flex:1; margin:0;">
+                    <button onclick="addPhoto()" style="flex:1; margin:0;">Add to Gallery</button>
+                </div>
+            </div>`;
+        }
+
+        if (currentGalleryFolder === null) {
+            const folders = {};
+            let totalImages = 0;
+            let latestImg = null;
+            
+            gal.forEach(g => {
+                const fName = g.folder || 'Uncategorized';
+                if(!folders[fName]) folders[fName] = { count: 0, cover: g.url };
+                folders[fName].count++;
+                totalImages++;
+                if(!latestImg) latestImg = g.url; // Use the first found image as the cover for All Photos
+            });
+            
+            const folderNames = Object.keys(folders);
+            if (totalImages === 0) {
+                html += `<div><p style="color:var(--text-muted); text-align:center;">No folders or images yet.</p></div>`;
+            } else {
+                html += `<div class="gallery-grid">`;
+                
+                // ALL PHOTOS VIRTUAL FOLDER
+                html += `
+                <div class="gallery-item" style="cursor:pointer; border-color: var(--secondary);" onclick="window.openGalleryFolder('ALL_PHOTOS')">
+                    <img src="${latestImg}" alt="All Photos Cover" style="opacity: 0.4;">
+                    <div class="folder-overlay" style="background: rgba(245, 158, 11, 0.2);">
+                        <div style="font-size: 40px; margin-bottom: 10px;">🖼️</div>
+                        <div style="font-weight: bold; font-size: 16px; text-shadow: 0 2px 4px rgba(0,0,0,0.8); text-align:center; padding: 0 10px;">All Photos</div>
+                        <div style="font-size: 12px; color: #fff; font-weight: bold; margin-top: 5px;">${totalImages} Items</div>
+                    </div>
+                </div>`;
+
+                // FEATURED SHOWCASE VIRTUAL FOLDER
+                const featuredCount = gal.filter(g => g.featured).length;
+                if (featuredCount > 0) {
+                    const firstFeatured = gal.find(g => g.featured).url;
+                    html += `
+                    <div class="gallery-item" style="cursor:pointer; border-color: #f59e0b;" onclick="window.openGalleryFolder('FEATURED_SHOWCASE')">
+                        <img src="${firstFeatured}" alt="Featured Cover" style="opacity: 0.6;">
+                        <div class="folder-overlay" style="background: rgba(245, 158, 11, 0.2);">
+                            <div style="font-size: 40px; margin-bottom: 10px;">⭐</div>
+                            <div style="font-weight: bold; font-size: 16px; text-shadow: 0 2px 4px rgba(0,0,0,0.8); text-align:center; padding: 0 10px; color:#fcd34d;">Featured</div>
+                            <div style="font-size: 12px; color: #fff; font-weight: bold; margin-top: 5px;">${featuredCount} Items</div>
+                        </div>
+                    </div>`;
+                }
+                
+                folderNames.forEach(fName => {
+                    html += `
+                    <div class="gallery-item" style="cursor:pointer;" onclick="window.openGalleryFolder('${fName}')">
+                        <img src="${folders[fName].cover}" alt="Folder Cover" style="opacity: 0.4;">
+                        <div class="folder-overlay">
+                            <div style="font-size: 40px; margin-bottom: 10px;">📁</div>
+                            <div style="font-weight: bold; font-size: 16px; text-shadow: 0 2px 4px rgba(0,0,0,0.8); text-align:center; padding: 0 10px;">${fName}</div>
+                            <div style="font-size: 12px; color: var(--secondary); margin-top: 5px;">${folders[fName].count} Items</div>
+                        </div>
+                    </div>`;
+                });
+                html += `</div>`;
+            }
+        } else {
+            const isAll = currentGalleryFolder === 'ALL_PHOTOS';
+            const isFeatured = currentGalleryFolder === 'FEATURED_SHOWCASE';
+            const displayTitle = isAll ? '🖼️ All Photos' : (isFeatured ? '⭐ Featured Showcase' : `📁 ${currentGalleryFolder}`);
+            
+            html += `
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 15px; background: rgba(0,0,0,0.2); padding: 10px 15px; border-radius: 8px; border: 1px solid var(--glass-border);">
+                <h3 style="margin:0; display:flex; align-items:center; gap: 10px;">
+                    <span style="font-size:24px;">${displayTitle}</span>
+                </h3>
+                <button class="icon-btn" onclick="window.closeGalleryFolder()" style="background: rgba(255,255,255,0.15);">🔙 Back to Folders</button>
+            </div>`;
+            
+            const folderItems = isAll ? gal : (isFeatured ? gal.filter(g => g.featured) : gal.filter(g => (g.folder || 'Uncategorized') === currentGalleryFolder));
+            
+            if (folderItems.length === 0) {
+                html += `<p style="color:var(--text-muted);">Folder is empty.</p>`;
+            } else {
+                html += `<div class="gallery-grid">`;
+                
+                let processedBatches = new Set();
+                
+                folderItems.forEach(g => {
+                    // Check if part of a multi-item batch
+                    if (g.batchId && folderItems.some(item => item.batchId === g.batchId && item.id !== g.id)) {
+                        if (processedBatches.has(g.batchId)) return; // Already rendered this batch
+                        processedBatches.add(g.batchId);
+                        
+                        const batchItems = folderItems.filter(item => item.batchId === g.batchId);
+                        const firstImg = batchItems[0];
+                        const extraCount = batchItems.length - 1;
+                        const safeCaption = (firstImg.caption || '').replace(/'/g, "\\'");
+                        
+                        html += `
+                        <div class="gallery-item" onclick="openLightbox('${firstImg.url}', '${safeCaption}', '${g.batchId}')">
+                            ${firstImg.featured ? `<div class="feat-badge">⭐ Featured</div>` : ''}
+                            <div style="position:absolute; top:5px; right:5px; background:rgba(0,0,0,0.8); border: 1px solid var(--secondary); color:var(--secondary); padding:2px 8px; border-radius:10px; font-size:12px; font-weight:bold; z-index:10; box-shadow: 0 2px 5px rgba(0,0,0,0.5);">+${extraCount}</div>
+                            <img src="${firstImg.url}" alt="${firstImg.caption}" onerror="this.src='https://via.placeholder.com/300x300/2d161d/e11d48?text=Broken+Link'">
+                            <div class="gallery-caption">
+                                <div style="margin-bottom: ${isAdmin() ? '5px' : '0'};">${firstImg.caption.replace(/\(\d+\)$/, '').trim()} ${isAll || isFeatured ? ` <span style="color:var(--text-muted); font-size:9px;">(${firstImg.folder||'Uncategorized'})</span>` : ''}</div>
+                                ${isAdmin() ? `
+                                    <div style="display:flex; gap:5px;">
+                                        <button class="success" style="padding: 4px; font-size: 10px; margin:0; flex:1;" onclick="event.stopPropagation(); toggleFeatured(${firstImg.id})">${firstImg.featured ? 'Unfeature' : 'Feature'}</button>
+                                        <button class="danger" style="padding: 4px; font-size: 10px; margin:0;" onclick="event.stopPropagation(); deletePhoto(${firstImg.id})">Del</button>
+                                    </div>
+                                ` : ''}
+                            </div>
+                        </div>`;
+                    } else {
+                        // Standard single item
+                        const safeCaption = (g.caption || '').replace(/'/g, "\\'");
+                        html += `
+                        <div class="gallery-item" onclick="openLightbox('${g.url}', '${safeCaption}')">
+                            ${g.featured ? `<div class="feat-badge">⭐ Featured</div>` : ''}
+                            <img src="${g.url}" alt="${g.caption}" onerror="this.src='https://via.placeholder.com/300x300/2d161d/e11d48?text=Broken+Link'">
+                            <div class="gallery-caption">
+                                <div style="margin-bottom: ${isAdmin() ? '5px' : '0'};">${g.caption} ${isAll || isFeatured ? ` <span style="color:var(--text-muted); font-size:9px;">(${g.folder||'Uncategorized'})</span>` : ''}</div>
+                                ${isAdmin() ? `
+                                    <div style="display:flex; gap:5px;">
+                                        <button class="success" style="padding: 4px; font-size: 10px; margin:0; flex:1;" onclick="event.stopPropagation(); toggleFeatured(${g.id})">${g.featured ? 'Unfeature' : 'Feature'}</button>
+                                        <button class="danger" style="padding: 4px; font-size: 10px; margin:0;" onclick="event.stopPropagation(); deletePhoto(${g.id})">Del</button>
+                                    </div>
+                                ` : ''}
+                            </div>
+                        </div>`;
+                    }
+                });
+                html += `</div>`;
+            }
+        }
+        container.innerHTML = html;
+    }
+
+    // Lightbox Logic & Swiper
+    let lightboxImages = [];
+    let currentLightboxIndex = 0;
+    let touchStartX = 0;
+
+    window.openLightbox = function(url, caption, batchId = null) {
+        const gal = getDB('gallery');
+        if (batchId && batchId !== 'undefined' && batchId !== 'null') {
+            lightboxImages = gal.filter(g => g.batchId === batchId);
+        } else {
+            lightboxImages = [{url, caption}];
+        }
+        
+        currentLightboxIndex = lightboxImages.findIndex(img => img.url === url);
+        if(currentLightboxIndex === -1) currentLightboxIndex = 0;
+        
+        updateLightboxUI();
+        document.getElementById('lightboxModal').style.display = 'flex';
+    }
+
+    function updateLightboxUI() {
+        if(!lightboxImages.length) return;
+        const imgObj = lightboxImages[currentLightboxIndex];
+        document.getElementById('lightboxImg').src = imgObj.url;
+        
+        let counterTxt = lightboxImages.length > 1 ? ` (${currentLightboxIndex + 1}/${lightboxImages.length})` : '';
+        document.getElementById('lightboxCaption').innerText = imgObj.caption + counterTxt;
+    }
+
+    window.closeLightbox = function() {
+        document.getElementById('lightboxModal').style.display = 'none';
+        document.getElementById('lightboxImg').src = '';
+    }
+    
+    // Swipe Events for Lightbox
+    const lbModal = document.getElementById('lightboxModal');
+    lbModal.addEventListener('touchstart', e => touchStartX = e.changedTouches[0].screenX);
+    lbModal.addEventListener('touchend', e => {
+        if (lightboxImages.length <= 1) return;
+        const touchEndX = e.changedTouches[0].screenX;
+        if (touchEndX < touchStartX - 50 && currentLightboxIndex < lightboxImages.length - 1) {
+            currentLightboxIndex++; updateLightboxUI();
+        } else if (touchEndX > touchStartX + 50 && currentLightboxIndex > 0) {
+            currentLightboxIndex--; updateLightboxUI();
+        }
+    });
+
+    window.openGalleryFolder = function(fName) { currentGalleryFolder = fName; loadModule('Gallery', true); }
+    window.closeGalleryFolder = function() { currentGalleryFolder = null; loadModule('Gallery', true); }
+    
+    window.toggleFeatured = function(id) {
+        let gal = getDB('gallery');
+        const photo = gal.find(g => g.id === id);
+        if(photo) {
+            photo.featured = !photo.featured;
+            setDB('gallery', gal);
+            loadModule('Gallery', true);
+        }
+    }
+
+    window.addPhoto = async function() {
+        const fileInput = document.getElementById('galFile');
+        const urlInput = document.getElementById('galUrl');
+        const caption = document.getElementById('galCap').value || 'Untitled';
+        const folder = document.getElementById('galFolder').value.trim() || 'Uncategorized';
+        
+        const gal = getDB('gallery');
+
+        if (urlInput && urlInput.value.trim() !== '') {
+            gal.push({ id: generateId(), url: urlInput.value.trim(), caption: caption, folder: folder, featured: false, batchId: null });
+            currentGalleryFolder = folder;
+            setDB('gallery', gal); 
+            addNotification(`🖼️ New Photo Added: ${caption}`);
+            loadModule('Gallery');
+            return;
+        }
+
+        if(fileInput && fileInput.files.length > 0) {
+            try {
+                const batchId = 'batch_' + Date.now();
+                showLoader(`Uploading 1 of ${fileInput.files.length}...`);
+                
+                for(let i=0; i < fileInput.files.length; i++) {
+                    const file = fileInput.files[i];
+                    updateLoader((i / fileInput.files.length) * 100);
+                    document.getElementById('loaderText').innerText = `Uploading ${i+1} of ${fileInput.files.length}...`;
+                    
+                    const formData = new FormData();
+                    formData.append("file", file);
+                    formData.append("upload_preset", "dadevs_preset");
+                    
+                    const response = await fetch(`https://api.cloudinary.com/v1_1/${CLOUD_NAME}/upload`, { 
+                        method: "POST", body: formData 
+                    });
+                    
+                    const data = await response.json();
+                    if (!data.secure_url) throw new Error(data.error?.message || "Cloudinary API Rejected");
+                    
+                    let finalCaption = fileInput.files.length > 1 ? `${caption} (${i+1})` : caption;
+                    gal.push({ id: generateId(), url: data.secure_url, caption: finalCaption, folder: folder, featured: false, batchId: fileInput.files.length > 1 ? batchId : null });
+                }
+                
+                updateLoader(100);
+                setTimeout(() => { hideLoader(); }, 500);
+
+                currentGalleryFolder = folder;
+                setDB('gallery', gal); 
+                addNotification(`🖼️ New Photos Added to ${folder}`);
+                loadModule('Gallery');
+            } catch(e) {
+                hideLoader();
+                customAlert("Cloudinary Upload Failed. Please check if 'dadevs_preset' is set to Unsigned.\n\nFallback: Upload the photo to Discord or Drive and paste the link in Option 2.");
+            }
+            return;
+        }
+        customAlert("Please either select a file OR paste an image link.");
+    }
+    
+    window.deletePhoto = function(id) { 
+        customConfirm("Are you sure you want to delete this photo?", () => {
+            let gal = getDB('gallery');
+            const photo = gal.find(g => g.id === id);
+            const targetFolder = photo ? (photo.folder || 'Uncategorized') : null;
+            
+            // If it's part of a batch and admin clicks delete, we'll just delete the single photo (or you can modify to filter by batchId if you prefer)
+            gal = gal.filter(g => g.id !== id);
+            
+            if (targetFolder && currentGalleryFolder !== 'ALL_PHOTOS' && currentGalleryFolder !== 'FEATURED_SHOWCASE' && !gal.some(g => (g.folder || 'Uncategorized') === targetFolder)) {
+                currentGalleryFolder = null; 
+            }
+            
+            setDB('gallery', gal); loadModule('Gallery', true); 
+        });
+    }
+
+    // --- SECURITY OVERRIDES ---
+    document.addEventListener("contextmenu", e => e.preventDefault());
+    document.addEventListener("keydown", e => {
+        if (e.key === "F12" || (e.ctrlKey && e.shiftKey && (e.key === "I" || e.key === "J" || e.key === "C")) || (e.ctrlKey && e.key === "U")) {
+            e.preventDefault(); customAlert("DaDevs Security Protocol: Developer Tools Locked.");
+        }
+    });
+
+    window.onload = async () => { await initApp(); };
+</script>
+</body>
+</html>
